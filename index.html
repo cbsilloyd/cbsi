@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBSI Sales Website</title>
+  <style>
+    :root {
+      --navy: #202447;
+      --orange: #fd6402;
+      --ink: #202437;
+      --muted: #70778b;
+      --line: #e6e8ef;
+      --bg: #f5f6fa;
+      --white: #fff
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 Inter, Segoe UI, Arial, sans-serif
+    }
+
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 26px max(22px, calc((100% - 1180px)/2));
+    }
+
+    .brand-logos {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px
+    }
+
+    .brand-logos img {
+      display: block;
+      max-width: 48%;
+      height: auto;
+      object-fit: contain
+    }
+
+    .brand-logos .clasen-logo {
+      width: 215px
+    }
+
+    .brand-logos .acs-logo {
+      width: 145px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: #fff
+    }
+
+    header .eyebrow {
+      color: #ffb18a;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: 11px;
+      font-weight: 700
+    }
+
+    header h1 {
+      margin: 4px 0;
+      font-size: 27px
+    }
+
+    header p {
+      margin: 0;
+      color: #d9dbea
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 26px auto;
+      padding: 0 20px 50px
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px
+    }
+
+    .stat,
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      box-shadow: 0 3px 14px #20244708
+    }
+
+    .stat {
+      padding: 16px 18px
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 25px;
+      margin-top: 3px;
+      color: var(--navy)
+    }
+
+    .panel {
+      padding: 22px;
+      margin-bottom: 20px
+    }
+
+    .panel {
+      border-color: #e2e6f3;
+      border-radius: 17px;
+      box-shadow: 0 12px 32px #2024470c, 0 2px 6px #20244708
+    }
+
+    .panel h2 {
+      font-size: 18px;
+      margin: 0 0 16px;
+      color: var(--navy)
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .field.full {
+      grid-column: 1/-1
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4c5266
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #dce1ed;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--ink);
+      background: #fbfcff;
+      outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #6675d7;
+      background: #fff;
+      box-shadow: 0 0 0 3px #6675d71c, 0 0 18px #6675d710
+    }
+
+    textarea {
+      min-height: 125px;
+      resize: vertical
+    }
+
+    .actions {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-top: 16px
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 15px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .18s ease, filter .18s ease
+    }
+
+    .primary {
+      background: var(--orange);
+      color: #fff
+    }
+
+    .secondary {
+      background: var(--navy);
+      color: #fff
+    }
+
+    .light {
+      background: #eef0f6;
+      color: var(--navy)
+    }
+
+    .danger {
+      background: #fff0ed;
+      color: #b93820
+    }
+
+    button:hover {
+      filter: brightness(.97);
+      transform: translateY(-1px)
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px
+    }
+
+    .toolbar h2 {
+      margin: 0
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .filters input {
+      width: 230px
+    }
+
+    .filters select {
+      width: 170px
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      padding: 4px;
+      gap: 3px;
+      border: 1px solid #e0e5f1;
+      border-radius: 11px;
+      background: #f5f7fc
+    }
+
+    .view-toggle button {
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: transparent;
+      color: #62697d
+    }
+
+    .view-toggle button[aria-pressed="true"] {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 3px 8px #20244726
+    }
+
+    #listView[hidden],
+    #kanbanView[hidden] {
+      display: none !important
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e1e6f2;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 4px 16px #20244708
+    }
+
+    .kanban-view {
+      overflow-x: auto;
+      padding-bottom: 4px
+    }
+
+    .kanban-board {
+      display: grid;
+      grid-auto-columns: minmax(245px, 1fr);
+      grid-auto-flow: column;
+      align-items: start;
+      gap: 14px;
+      min-height: 250px
+    }
+
+    .kanban-column {
+      display: flex;
+      flex-direction: column;
+      max-height: 68vh;
+      min-height: 250px;
+      padding: 12px;
+      border: 1px solid #e2e7f2;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #f8f9fd, #f1f3fa);
+      transition: border-color .16s ease, background .16s ease, box-shadow .16s ease
+    }
+
+    .kanban-column.drag-over {
+      border-color: var(--orange);
+      background: #fff8f2;
+      box-shadow: 0 0 0 3px #fd64021a
+    }
+
+    .kanban-column-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 12px;
+      padding: 2px 2px 10px;
+      border-bottom: 1px solid #e0e5f0;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 750
+    }
+
+    .kanban-count {
+      display: inline-grid;
+      min-width: 25px;
+      height: 25px;
+      place-items: center;
+      padding: 0 7px;
+      border: 1px solid #dfe4f1;
+      border-radius: 20px;
+      background: #fff;
+      color: #646d87;
+      font-size: 11px
+    }
+
+    .kanban-column-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 150px;
+      overflow-y: auto
+    }
+
+    .kanban-card {
+      padding: 13px;
+      border: 1px solid #e0e5f0;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 3px 10px #2024470c;
+      cursor: grab;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, opacity .16s ease
+    }
+
+    .kanban-card:hover {
+      transform: translateY(-2px);
+      border-color: #cbd3e7;
+      box-shadow: 0 8px 18px #20244716
+    }
+
+    .kanban-card:active {
+      cursor: grabbing
+    }
+
+    .kanban-card.dragging {
+      opacity: .42
+    }
+
+    .kanban-card-title {
+      margin: 0 0 5px;
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 750;
+      overflow-wrap: anywhere
+    }
+
+    .kanban-card-meta {
+      display: grid;
+      gap: 4px;
+      margin-top: 10px;
+      color: #62697d;
+      font-size: 11px;
+      overflow-wrap: anywhere
+    }
+
+    .kanban-card-meta strong {
+      color: #424a66
+    }
+
+    .kanban-card-actions {
+      display: flex;
+      gap: 7px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #edf0f6
+    }
+
+    .kanban-card-actions button {
+      padding: 6px 9px;
+      font-size: 11px
+    }
+
+    .kanban-empty {
+      margin: 10px 0;
+      padding: 22px;
+      border: 1px dashed #d8deeb;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      min-width: 1160px;
+      background: #fff
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 12px 13px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, #f7f8fd, #eef1fa);
+      color: #555d79;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      border-bottom: 1px solid #dfe4f1
+    }
+
+    td {
+      font-size: 13px
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0
+    }
+
+    tbody tr td {
+      transition: background .16s ease
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #fbfcff
+    }
+
+    tbody tr:hover td {
+      background: #f1f4ff
+    }
+
+    .school {
+      font-weight: 700;
+      color: var(--navy)
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 30px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: #eef0f6;
+      color: #4e5570
+    }
+
+    .pill::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      content: ""
+    }
+
+    .pill.sent {
+      background: #e7f6ed;
+      color: #187343
+    }
+
+    .pill.pending {
+      background: #fff3df;
+      color: #946000
+    }
+
+    .pill.responded {
+      background: #e8f0ff;
+      color: #2856a6
+    }
+
+    .pill.follow {
+      background: #f2eaff;
+      color: #7041a5
+    }
+
+    .pill.closed {
+      background: #edf0f2;
+      color: #56606c
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px
+    }
+
+    .row-actions button {
+      padding: 6px 9px;
+      font-size: 11px
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 30px
+    }
+
+    .note-preview {
+      max-width: 260px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #5c6274
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px
+    }
+
+    .account-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 20px
+    }
+
+    .sync-status {
+      margin: 0 auto 0 0;
+      color: #a33a2a;
+      font-size: 13px
+    }
+
+    .form-status {
+      margin: 12px 0 0;
+      color: #a33a2a;
+      font-size: 13px
+    }
+
+    @media(max-width:700px) {
+      .stats {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr
+      }
+
+      .field.full {
+        grid-column: auto
+      }
+
+      header h1 {
+        font-size: 23px
+      }
+
+      .panel {
+        padding: 16px
+      }
+
+      .filters {
+        width: 100%
+      }
+
+      .filters input,
+      .filters select {
+        width: 100%
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff
+      }
+
+      header,
+      .stats,
+      .add-toolbar,
+      .modal-backdrop,
+      .toolbar .filters,
+      .toolbar .actions,
+      .row-actions,
+      .footer-note {
+        display: none !important
+      }
+
+      main {
+        max-width: none;
+        margin: 0;
+        padding: 0
+      }
+
+      .panel {
+        border: 0;
+        box-shadow: none;
+        padding: 0
+      }
+
+      .table-wrap {
+        overflow: visible;
+        border: 0
+      }
+
+      table {
+        min-width: 0;
+        font-size: 10px
+      }
+
+      th,
+      td {
+        padding: 6px;
+        border: 1px solid #ddd
+      }
+
+      .note-preview {
+        max-width: none
+      }
+    }
+
+    .add-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: 0 0 16px
+    }
+
+    .dashboard-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 0 18px
+    }
+
+    .dashboard-nav a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+      text-decoration: none;
+      white-space: nowrap
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px
+    }
+
+    .calendar-day {
+      min-height: 82px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      font: inherit;
+      cursor: pointer
+    }
+
+    .calendar-day:focus-visible {
+      outline: 3px solid #6675d766;
+      outline-offset: 1px
+    }
+
+    .calendar-day.muted {
+      color: #a4a9b8;
+      background: #f8f9fc
+    }
+
+    .calendar-day.today {
+      border-color: var(--orange);
+      box-shadow: inset 0 0 0 1px var(--orange)
+    }
+
+    .calendar-day.selected {
+      border-color: #6675d7;
+      background: #f0f3ff;
+      box-shadow: inset 0 0 0 1px #6675d7
+    }
+
+    .calendar-day .day-number {
+      display: block;
+      font-weight: 700
+    }
+
+    .calendar-event {
+      display: block;
+      margin-top: 4px;
+      padding: 2px 4px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: #e8f0ff;
+      color: #2856a6;
+      font-size: 10px;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .calendar-weekday {
+      padding: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center
+    }
+
+    .selected-day-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fbfcff
+    }
+
+    .selected-day-panel h3 {
+      margin: 0 0 10px;
+      color: var(--navy);
+      font-size: 14px
+    }
+
+    .selected-day-event {
+      padding: 9px 0;
+      border-top: 1px solid var(--line)
+    }
+
+    .selected-day-event:first-child {
+      border-top: 0
+    }
+
+    .selected-day-event p {
+      margin: 3px 0;
+      color: var(--muted);
+      font-size: 12px
+    }
+
+
+    .month-sales-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 12px
+    }
+
+    .month-sales-cell {
+      padding: 10px 6px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      text-align: center
+    }
+
+    .month-sales-cell[aria-pressed="true"] {
+      border-color: var(--orange);
+      box-shadow: inset 0 0 0 1px var(--orange)
+    }
+
+    .month-sales-cell span,
+    .month-sales-cell strong {
+      display: block
+    }
+
+    .month-sales-cell span {
+      color: var(--muted);
+      font-size: 11px
+    }
+
+    .month-sales-cell strong {
+      margin-top: 3px;
+      font-size: 13px
+    }
+
+    .dashboard-panels {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px
+    }
+
+    .dashboard-panels .panel {
+      margin-bottom: 0
+    }
+
+    .report-controls {
+      display: flex;
+      align-items: end;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0
+    }
+
+    .report-controls .field {
+      min-width: 150px
+    }
+
+    .admin-only[hidden],
+    [hidden] {
+      display: none !important
+    }
+
+    @media(max-width:700px) {
+      .dashboard-panels {
+        grid-template-columns: 1fr
+      }
+
+      .calendar-day {
+        min-height: 62px;
+        padding: 5px;
+        font-size: 12px
+      }
+
+      .month-sales-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr))
+      }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 20, 45, .68);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000
+    }
+
+    .modal-backdrop.open {
+      display: flex
+    }
+
+    .modal {
+      position: relative;
+      background: linear-gradient(145deg, #fff, #f8faff);
+      width: min(820px, 100%);
+      max-height: min(90vh, 900px);
+      overflow: auto;
+      border: 1px solid #ffffffb8;
+      border-radius: 20px;
+      padding: 0;
+      box-shadow: 0 30px 90px #0e153b66, 0 0 0 1px #ffffff38;
+      animation: modal-enter .22s ease-out
+    }
+
+    .modal-head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0;
+      padding: 20px 26px;
+      background: linear-gradient(115deg, #202447, #343d70);
+      border-bottom: 2px solid var(--orange)
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      color: #fff;
+      font-size: 20px;
+      letter-spacing: .01em
+    }
+
+    .modal form {
+      padding: 24px 26px 26px
+    }
+
+    .modal-close {
+      border: 1px solid #ffffff30;
+      background: #ffffff16;
+      color: #fff;
+      font-size: 20px;
+      line-height: 1;
+      padding: 7px 11px;
+      transition: background .18s ease
+    }
+
+    .modal-close:hover {
+      background: #ffffff2b
+    }
+
+    .account-identity {
+      margin-right: auto
+    }
+
+    .account-identity strong {
+      display: block;
+      color: var(--navy)
+    }
+
+    .account-identity p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .calendar-view-toggle button {
+      min-width: 62px
+    }
+
+    #schoolForm {
+      padding: 24px 26px 26px
+    }
+
+    #schoolForm label {
+      text-transform: uppercase;
+      letter-spacing: .06em
+    }
+
+    #schoolForm .actions {
+      padding-top: 16px;
+      border-top: 1px solid #e6e9f2
+    }
+
+    @keyframes modal-enter {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(.985)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1)
+      }
+    }
+
+    @media(max-width:700px) {
+      .modal-backdrop {
+        padding: 10px
+      }
+
+      .modal {
+        max-height: 94vh
+      }
+
+      .modal-head {
+        padding: 17px 18px
+      }
+
+      #schoolForm {
+        padding: 18px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand-logos" aria-label="Clasen Business Solutions and AccountingSuite">
+      <img class="clasen-logo" src="img/cbsilogow.png" alt="Clasen Business Solutions">
+      <!--<img class="acs-logo" src="img/acslogo.png" alt="AccountingSuite">-->
+    </div>
+
+    <div class="eyebrow">Clasen Business Solutions Inc.</div>
+    <h1>CBSI Sales Website</h1>
+    <p>Manage your sales pipeline, itineraries, monthly results, and school outreach.</p>
+  </header>
+  <p id="authLoading" class="auth-loading" role="status">Loading tracker…</p>
+  <main id="appContent" hidden>
+    <div class="account-toolbar">
+      <div class="account-identity">
+        <strong id="userIdentity"></strong>
+        <p id="welcomeGreeting">Good day</p>
+      </div>
+      <p class="sync-status" id="syncStatus" role="status" aria-live="polite" hidden></p>
+      <button class="light" type="button" id="logoutButton" hidden>Sign out</button>
+    </div>
+
+    <nav class="dashboard-nav" aria-label="Dashboard navigation">
+      <button class="secondary" type="button"
+        onclick="document.getElementById('salesDashboard').scrollIntoView({behavior:'smooth'})">Sales Dashboard</button>
+      <button class="light" type="button"
+        onclick="document.getElementById('reportsPanel').scrollIntoView({behavior:'smooth'})">Generate Reports</button>
+      <a class="secondary" href="school-tracker.html">School Outreach Tracker</a>
+      <a class="primary dashboard-link admin-only" id="registerUserButton" href="register-user.html" hidden>Register
+        User</a>
+    </nav>
+
+    <section id="salesDashboard">
+      <div class="stats" aria-label="Sales summary">
+        <div class="stat"><span>Companies Handled</span><strong id="salesCompanyCount">0</strong></div>
+        <div class="stat"><span>Closed Deals</span><strong id="closedDealCount">0</strong></div>
+        <div class="stat"><span>Under Negotiation</span><strong id="negotiationCount">0</strong></div>
+        <div class="stat"><span>Monthly Sales</span><strong id="monthlySalesTotal">₱0</strong></div>
+      </div>
+
+      <div class="dashboard-panels">
+        <section class="panel">
+          <div class="toolbar">
+            <h2>Clasen Calendar</h2>
+            <div class="actions" style="margin:0">
+              <div class="view-toggle calendar-view-toggle" role="group" aria-label="Calendar view">
+                <button id="calendarMonthView" type="button" aria-pressed="true">Month</button>
+                <button id="calendarWeekView" type="button" aria-pressed="false">Week</button>
+              </div>
+              <button class="light" id="calendarPrevious" type="button" aria-label="Previous period">‹</button>
+              <strong id="calendarMonth"></strong>
+              <button class="light" id="calendarNext" type="button" aria-label="Next period">›</button>
+              <button class="primary" id="addItineraryButton" type="button">Add Itinerary</button>
+            </div>
+          </div>
+          <div class="calendar-grid" id="itineraryCalendar"></div>
+          <section class="selected-day-panel" id="selectedDayPanel" aria-live="polite">
+            <h3 id="selectedDayHeading"></h3>
+            <div id="selectedDayMeetings"></div>
+          </section>
+          <p class="footer-note">Select an itinerary location to open directions in Google Maps.</p>
+        </section>
+
+        <section class="panel">
+          <div class="toolbar">
+            <h2>Monthly Sales Calendar</h2>
+            <label class="field">Month
+              <input id="salesMonthPicker" type="month">
+            </label>
+          </div>
+          <div class="stat"><span>Total sales for selected month</span><strong id="selectedMonthSales">₱0</strong></div>
+          <div id="monthlySalesCalendar" class="month-sales-grid" aria-label="Monthly closed sales totals"></div>
+          <div id="monthlySalesBreakdown" class="footer-note"></div>
+        </section>
+      </div>
+
+      <section class="panel" style="margin-top:18px">
+        <div class="toolbar">
+          <h2>Companies &amp; Sales Pipeline</h2>
+          <button class="primary" id="addSalesRecordButton" type="button">Add Company</button>
+        </div>
+        <div class="table-wrap">
+          <table style="min-width:900px">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Sales Person</th>
+                <th>Deal Status</th>
+                <th>Days</th>
+                <th>Sales Amount</th>
+                <th>Target Close</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="salesRows"></tbody>
+          </table>
+          <div class="empty" id="salesEmpty">No company sales records yet.</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="toolbar">
+          <h2>Sales Itineraries</h2>
+          <span id="itineraryEmpty" class="sub"></span>
+        </div>
+        <div id="itineraryList"></div>
+      </section>
+    </section>
+
+    <div class="modal-backdrop" id="salesModal" role="dialog" aria-modal="true" aria-labelledby="salesFormHeading">
+      <section class="modal">
+        <div class="modal-head">
+          <h2 id="salesFormHeading">Add Company Sales Record</h2><button class="modal-close" type="button"
+            data-close-modal="salesModal" aria-label="Close">×</button>
+        </div>
+        <form id="salesForm">
+          <div class="form-grid">
+            <div class="field"><label for="salesCompany">Company *</label><input id="salesCompany" required></div>
+            <div class="field"><label for="salesPerson">Sales person *</label><input id="salesPerson" required></div>
+            <div class="field"><label for="dealStatus">Deal status</label><select id="dealStatus">
+                <option>Under Negotiation</option>
+                <option>Closed Deal</option>
+              </select></div>
+            <div class="field"><label for="dealDays">Status age</label><select id="dealDays">
+                <option value="30">30 days</option>
+                <option value="60">60 days</option>
+                <option value="90">90 days</option>
+              </select></div>
+            <div class="field"><label for="salesAmount">Sales amount (₱)</label><input id="salesAmount" type="number"
+                min="0" step="0.01" value="0"></div>
+            <div class="field"><label for="salesDate">Sales date *</label><input id="salesDate" type="date" required>
+            </div>
+            <div class="field"><label for="targetClose">Target close date</label><input id="targetClose" type="date">
+            </div>
+          </div>
+          <div class="actions"><button class="primary" type="submit" id="saveSalesButton">Save Company</button><button
+              class="light" type="button" data-close-modal="salesModal">Cancel</button></div>
+          <p id="salesFormStatus" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="itineraryModal" role="dialog" aria-modal="true"
+      aria-labelledby="itineraryFormHeading">
+      <section class="modal">
+        <div class="modal-head">
+          <h2 id="itineraryFormHeading">Add Itinerary</h2><button class="modal-close" type="button"
+            data-close-modal="itineraryModal" aria-label="Close">×</button>
+        </div>
+        <form id="itineraryForm">
+          <div class="form-grid">
+            <div class="field"><label for="itineraryTitle">Itinerary *</label><input id="itineraryTitle" required
+                placeholder="e.g. Client meeting"></div>
+            <div class="field"><label for="itineraryDate">Date *</label><input id="itineraryDate" type="date" required>
+            </div>
+            <div class="field"><label for="itineraryTime">Time</label><input id="itineraryTime" type="time"></div>
+            <div class="field"><label for="itineraryLocation">Location *</label><input id="itineraryLocation" required
+                placeholder="Address or place name"></div>
+            <div class="field full"><label for="itineraryNotes">Notes</label><textarea id="itineraryNotes"></textarea>
+            </div>
+          </div>
+          <div class="actions"><button class="primary" type="submit" id="saveItineraryButton">Save
+              Itinerary</button><button class="light" type="button" data-close-modal="itineraryModal">Cancel</button>
+          </div>
+          <p id="itineraryFormStatus" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+
+    <section class="panel" id="reportsPanel">
+      <div class="toolbar">
+        <h2>Sales Reports</h2>
+        <button class="secondary" id="exportSalesReport" type="button">Export Report CSV</button>
+      </div>
+      <div class="report-controls">
+        <div class="field"><label for="reportPeriod">Report period</label>
+          <select id="reportPeriod">
+            <option value="month">Monthly</option>
+            <option value="week">Weekly</option>
+          </select>
+        </div>
+        <div class="field"><label for="reportDate">Choose date</label><input id="reportDate" type="date"></div>
+        <div class="field admin-only" id="salesPersonFilterWrap" hidden><label for="salesPersonFilter">Sales
+            person</label>
+          <select id="salesPersonFilter">
+            <option value="">All sales people</option>
+          </select>
+        </div>
+        <button class="primary" id="generateReportButton" type="button">Generate Report</button>
+      </div>
+      <p class="footer-note" id="reportSummary"></p>
+      <div class="table-wrap">
+        <table style="min-width:850px">
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Sales Person</th>
+              <th>Status</th>
+              <th>Days</th>
+              <th>Amount</th>
+              <th>Target Close</th>
+            </tr>
+          </thead>
+          <tbody id="reportRows"></tbody>
+        </table>
+        <div class="empty" id="reportEmpty">Choose a period and generate a report.</div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Outreach summary" hidden>
+      <div class="stat"><span>Total Schools</span><strong id="totalCount">0</strong></div>
+      <div class="stat"><span>Pending</span><strong id="pendingCount">0</strong></div>
+      <div class="stat"><span>Emails Sent</span><strong id="sentCount">0</strong></div>
+      <div class="stat"><span>Responded</span><strong id="respondedCount">0</strong></div>
+    </section>
+
+    <div class="add-toolbar" id="schoolOutreach" hidden>
+      <h2 style="margin-right:auto">School Outreach Tracker</h2>
+      <button class="primary" type="button" id="openModal"><strong>＋</strong> Add School</button>
+    </div>
+
+    <div class="modal-backdrop" id="schoolModal" role="dialog" aria-modal="true" aria-labelledby="formHeading" hidden>
+      <section class="modal">
+        <div class="modal-head">
+          <h2 id="formHeading">Add School Contact</h2>
+          <button class="modal-close" type="button" id="closeModal" aria-label="Close">×</button>
+        </div>
+        <form id="schoolForm">
+          <div class="form-grid">
+            <div class="field"><label for="school">School Name *</label><input id="school" required
+                placeholder="e.g. University of Example"></div>
+            <div class="field"><label for="contact">Contact Person</label><input id="contact"
+                placeholder="Full name / position"></div>
+            <div class="field"><label for="email">Email Address</label><input id="email" type="email"
+                placeholder="name@school.edu.ph"></div>
+            <div class="field"><label for="phone">Contact Number</label><input id="phone" type="tel"
+                placeholder="+63 9XX XXX XXXX"></div>
+            <div class="field"><label for="location">Location</label>
+              <select id="location">
+                <option value="">Select location</option>
+                <option>Luzon</option>
+                <option>Visayas</option>
+                <option>Mindanao</option>
+              </select>
+            </div>
+            <div class="field"><label for="status">Outreach Status</label>
+              <select id="status">
+                <option>Pending</option>
+                <option>Email Sent</option>
+                <option>Follow-up Needed</option>
+                <option>Responded</option>
+                <option>Meeting Scheduled</option>
+                <option>Not Interested</option>
+                <option>Completed</option>
+              </select>
+            </div>
+            <div class="field"><label for="date">Last Contact Date</label><input id="date" type="date"></div>
+            <div class="field"><label for="leadGenerator">Lead Generator</label>
+              <select id="leadGenerator">
+                <option value="">Select lead generator</option>
+                <option>Mc Zelery Clasen</option>
+                <option>Celestina Abanilla</option>
+              </select>
+            </div>
+            <div class="field"><label for="responsible">Responsible Person</label>
+              <select id="responsible">
+                <option value="">Select responsible person</option>
+                <option>John Lloyd Berdin</option>
+                <option>Maryneth Sumalinog</option>
+                <option>Cleofel Maranon</option>
+              </select>
+            </div>
+            <div class="field full"><label for="notes">Additional Information / Notes</label>
+              <textarea id="notes"
+                placeholder="Paste or type long information here: school background, requirements, conversation notes, next steps, follow-up details, etc."></textarea>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" type="submit" id="saveButton">Save School</button>
+            <button class="light" type="button" id="clearButton">Clear Form</button>
+            <button class="light" type="button" id="cancelModal">Cancel</button>
+          </div>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+
+    <section class="panel" id="schoolContactPanel" hidden>
+      <div class="toolbar">
+        <h2>School Contact List</h2>
+        <div class="view-toggle" role="group" aria-label="Choose lead view">
+          <button id="listViewButton" type="button" aria-pressed="true">List view</button>
+          <button id="kanbanViewButton" type="button" aria-pressed="false">Kanban view</button>
+        </div>
+        <div class="filters">
+          <input id="search" type="search"
+            placeholder="Search school, contact, email, lead generator, responsible person...">
+          <select id="filterStatus">
+            <option value="">All statuses</option>
+            <option>Pending</option>
+            <option>Email Sent</option>
+            <option>Follow-up Needed</option>
+            <option>Responded</option>
+            <option>Meeting Scheduled</option>
+            <option>Not Interested</option>
+            <option>Completed</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions" style="margin:0 0 14px">
+        <button class="secondary" type="button" id="csvButton">Export CSV</button>
+        <button class="secondary" type="button" id="pdfButton">Export PDF</button>
+      </div>
+      <div class="table-wrap" id="listView">
+        <table>
+          <thead>
+            <tr>
+              <th>School / Contact</th>
+              <th>Location</th>
+              <th>Email / Number</th>
+              <th>Lead Generator</th>
+              <th>Responsible Person</th>
+              <th>Last Contact</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="schoolRows"></tbody>
+        </table>
+        <div class="empty" id="emptyState">No school contacts yet. Add your first school using the form above.</div>
+      </div>
+      <div class="kanban-view" id="kanbanView" hidden>
+        <div class="kanban-board" id="kanbanBoard"></div>
+        <div class="kanban-empty" id="kanbanEmpty" hidden>No active leads match your filters.</div>
+      </div>
+      <p class="footer-note">Entries are saved in this browser. Export a CSV backup regularly.</p>
+    </section>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script type="module">
+    const STORAGE_KEY = "schoolOutreachTracker_v1";
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD1FVjJgPYW9xSuX1k2BEQ8fSQlf_7i7ec",
+      authDomain: "acs-leads-78116.firebaseapp.com",
+      projectId: "acs-leads-78116",
+      storageBucket: "acs-leads-78116.firebasestorage.app",
+      messagingSenderId: "834891276513",
+      appId: "1:834891276513:web:3af738b4af3fc0e4f0d7a0",
+      measurementId: "G-2MSL0WJZLD"
+    };
+    const LEAD_GENERATORS = new Set(["Mc Zelery Clasen", "Celestina Abanilla"]);
+    const OUTREACH_STATUSES = [
+      "Pending",
+      "Email Sent",
+      "Follow-up Needed",
+      "Responded",
+      "Meeting Scheduled",
+      "Not Interested",
+      "Completed"
+    ];
+    let schools = loadSchools();
+    let editingId = null;
+    let activeView = "list";
+    let legacyResponsibleOption = null;
+    let db = null, auth = null, activeUser = null, unsubscribeSchools = null;
+    let firebaseSdk = null;
+    let activeProfile = null;
+    let salesRecords = [];
+    let itineraries = [];
+    let editingSalesId = null;
+    let unsubscribeSales = null;
+    let unsubscribeItineraries = null;
+    let calendarCursor = new Date();
+    let calendarView = "month";
+    let selectedCalendarDate = dateKey(calendarCursor);
+    let reportRecords = [];
+    const $ = id => document.getElementById(id);
+    const fields = ["school", "contact", "email", "phone", "location", "status", "date", "leadGenerator", "responsible", "notes"];
+
+    function recordId() {
+      return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
+    function usernameEmail(username) {
+      return `${username.trim().toLowerCase()}@cbsi-sales.com`;
+    }
+    function visibleSalesRecords() {
+      const visible = activeProfile && ["admin", "sales", "user"].includes(activeProfile.role)
+        ? salesRecords
+        : salesRecords.filter(record => record.ownerUid === activeUser.uid);
+      return visible.filter(record => !record.suspended && record.recordStatus !== "Suspended");
+    }
+    function visibleItineraries() {
+      const visible = activeProfile && ["admin", "sales", "user"].includes(activeProfile.role)
+        ? itineraries
+        : itineraries.filter(item => item.ownerUid === activeUser.uid);
+      return visible.filter(item => !item.suspended && item.recordStatus !== "Suspended");
+    }
+    function canManageRecord(record) {
+      return activeProfile.role === "admin" || record.ownerUid === activeUser.uid;
+    }
+    function activeDisplayName() {
+      const name = activeProfile.displayName || activeProfile.username || activeUser.displayName;
+      return name && name !== activeUser.email ? name : "User";
+    }
+    function formatCurrency(amount) {
+      return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 2 }).format(Number(amount) || 0);
+    }
+    function dateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+    function openFeatureModal(id) {
+      $(id).classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+    function closeFeatureModal(id) {
+      $(id).classList.remove("open");
+      document.body.style.overflow = "";
+      if (id === "salesModal") resetSalesForm();
+    }
+    function resetSalesForm() {
+      editingSalesId = null;
+      $("salesForm").reset();
+      $("salesDate").value = dateKey(new Date());
+      $("salesPerson").value = activeDisplayName();
+      $("salesFormHeading").textContent = "Add Company Sales Record";
+      $("saveSalesButton").textContent = "Save Company";
+      $("salesFormStatus").textContent = "";
+    }
+    async function saveCloudRecord(collectionName, record) {
+      await firebaseSdk.setDoc(firebaseSdk.doc(firebaseSdk.collection(db, collectionName), record.id), record);
+    }
+    function renderSales() {
+      const records = visibleSalesRecords();
+      $("salesRows").innerHTML = records.map(record => `<tr>
+        <td>${escapeHtml(record.company)}</td><td>${escapeHtml(record.salesPerson)}</td>
+        <td><span class="pill ${record.status === "Closed Deal" ? "sent" : "pending"}">${escapeHtml(record.status)}</span></td>
+        <td>${escapeHtml(record.days)} days</td><td>${formatCurrency(record.salesAmount)}</td>
+        <td>${escapeHtml(record.targetClose || "—")}</td>
+        <td>${canManageRecord(record) ? `<div class="row-actions">
+          <button class="light" type="button" data-edit-sales="${escapeHtml(record.id)}">Edit</button>
+          <button class="danger" type="button" data-suspend-sales="${escapeHtml(record.id)}">Suspend</button>
+        </div>` : ""}</td>
+      </tr>`).join("");
+      $("salesEmpty").style.display = records.length ? "none" : "block";
+      $("salesCompanyCount").textContent = records.length;
+      $("closedDealCount").textContent = records.filter(record => record.status === "Closed Deal").length;
+      $("negotiationCount").textContent = records.filter(record => record.status === "Under Negotiation").length;
+      renderMonthlySales();
+      renderReport();
+    }
+    function renderMonthlySales() {
+      const month = $("salesMonthPicker").value || dateKey(new Date()).slice(0, 7);
+      const year = month.slice(0, 4);
+      const monthlyTotals = Array.from({ length: 12 }, (_, index) => {
+        const key = `${year}-${String(index + 1).padStart(2, "0")}`;
+        return visibleSalesRecords().filter(record =>
+          record.status === "Closed Deal" && (record.salesDate || "").startsWith(key)
+        ).reduce((sum, record) => sum + (Number(record.salesAmount) || 0), 0);
+      });
+      const selectedMonthIndex = Number(month.slice(5, 7)) - 1;
+      const closed = visibleSalesRecords().filter(record =>
+        record.status === "Closed Deal" && (record.salesDate || "").startsWith(month)
+      );
+      const total = monthlyTotals[selectedMonthIndex] || 0;
+      $("selectedMonthSales").textContent = formatCurrency(total);
+      $("monthlySalesTotal").textContent = formatCurrency(total);
+      $("monthlySalesBreakdown").textContent = closed.length
+        ? `${closed.length} closed deal${closed.length === 1 ? "" : "s"} recorded in ${month}.`
+        : `No closed deals recorded in ${month}.`;
+      $("monthlySalesCalendar").innerHTML = monthlyTotals.map((value, index) => {
+        const key = `${year}-${String(index + 1).padStart(2, "0")}`;
+        const monthName = new Date(Number(year), index, 1).toLocaleDateString(undefined, { month: "short" });
+        return `<button type="button" class="month-sales-cell" data-sales-month="${key}" aria-pressed="${key === month}">
+          <span>${monthName}</span><strong>${formatCurrency(value)}</strong>
+        </button>`;
+      }).join("");
+    }
+    function renderCalendar() {
+      const year = calendarCursor.getFullYear(), month = calendarCursor.getMonth();
+      const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      let start, dayCount;
+      if (calendarView === "week") {
+        start = new Date(calendarCursor);
+        start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+        dayCount = 7;
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        $("calendarMonth").textContent = `${start.toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${end.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`;
+      } else {
+        const firstDay = new Date(year, month, 1);
+        start = new Date(year, month, 1 - ((firstDay.getDay() + 6) % 7));
+        dayCount = 42;
+        $("calendarMonth").textContent = firstDay.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+      }
+      $("itineraryCalendar").innerHTML = weekdays.map(day => `<div class="calendar-weekday">${day}</div>`).join("");
+      for (let i = 0; i < dayCount; i++) {
+        const day = new Date(start);
+        day.setDate(start.getDate() + i);
+        const key = dateKey(day);
+        const events = visibleItineraries().filter(item => item.date === key);
+        const isToday = key === dateKey(new Date());
+        const dayCell = document.createElement("div");
+        dayCell.className = `calendar-day${calendarView === "month" && day.getMonth() !== month ? " muted" : ""}${isToday ? " today" : ""}${key === selectedCalendarDate ? " selected" : ""}`;
+        dayCell.dataset.date = key;
+        dayCell.setAttribute("role", "button");
+        dayCell.setAttribute("tabindex", "0");
+        dayCell.setAttribute("aria-pressed", String(key === selectedCalendarDate));
+        dayCell.innerHTML = `<span class="day-number">${day.getDate()}</span>${events.map(item =>
+          `<a class="calendar-event" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}" target="_blank" rel="noopener" title="${escapeHtml(item.title)} — ${escapeHtml(item.location)}">${escapeHtml(item.time ? `${item.time} ` : "")}${escapeHtml(item.ownerName || "Meeting")} · ${escapeHtml(item.title)}</a>`
+        ).join("")}`;
+        $("itineraryCalendar").appendChild(dayCell);
+      }
+      renderSelectedDay();
+    }
+    function renderSelectedDay() {
+      const selectedDate = new Date(`${selectedCalendarDate}T00:00:00`);
+      const items = visibleItineraries()
+        .filter(item => item.date === selectedCalendarDate)
+        .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+      $("selectedDayHeading").textContent = `${selectedDate.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })} · ${items.length} meeting${items.length === 1 ? "" : "s"}`;
+      $("selectedDayMeetings").innerHTML = items.length ? items.map(item => `<article class="selected-day-event">
+        <strong>${escapeHtml(item.time || "Time not set")} · ${escapeHtml(item.title)}</strong>
+        <p>Sales person: ${escapeHtml(item.ownerName || "Unassigned")} · ${escapeHtml(item.location)}</p>
+        ${item.notes ? `<p>${escapeHtml(item.notes)}</p>` : ""}
+        <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}" target="_blank" rel="noopener">Open location in Google Maps</a>
+      </article>`).join("") : `<p class="sub">No meetings or itineraries scheduled for this date.</p>`;
+    }
+    function renderItineraries() {
+      const items = visibleItineraries().slice().sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`));
+      $("itineraryEmpty").textContent = items.length ? `${items.length} scheduled` : "No itineraries yet";
+      $("itineraryList").innerHTML = items.slice(0, 20).map(item => `<div class="table-wrap" style="padding:12px;margin:8px 0">
+        <strong>${escapeHtml(item.title)}</strong> · ${escapeHtml(item.date)} ${escapeHtml(item.time || "")}
+        <div class="sub">Sales person: ${escapeHtml(item.ownerName || "Unassigned")}</div>
+        <div class="sub">${escapeHtml(item.location)}${item.notes ? ` · ${escapeHtml(item.notes)}` : ""}</div>
+        <div class="actions"><a class="secondary" style="padding:7px 10px;border-radius:8px;color:white;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}">Open in Google Maps</a>
+        ${canManageRecord(item) ? `<button class="danger" type="button" data-suspend-itinerary="${escapeHtml(item.id)}">Suspend</button>` : ""}</div>
+      </div>`).join("");
+      renderCalendar();
+    }
+    function currentReportRows() {
+      const period = $("reportPeriod").value;
+      const chosenDate = $("reportDate").value || dateKey(new Date());
+      const anchor = new Date(`${chosenDate}T00:00:00`);
+      let start, end;
+      if (period === "week") {
+        start = new Date(anchor);
+        start.setDate(anchor.getDate() - ((anchor.getDay() + 6) % 7));
+        end = new Date(start);
+        end.setDate(start.getDate() + 6);
+      } else {
+        start = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+        end = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0);
+      }
+      const from = dateKey(start), to = dateKey(end);
+      let rows = visibleSalesRecords().filter(record => (record.salesDate || "") >= from && (record.salesDate || "") <= to);
+      if (["admin", "sales", "user"].includes(activeProfile.role) && $("salesPersonFilter").value) {
+        rows = rows.filter(record => record.salesPerson === $("salesPersonFilter").value);
+      }
+      return { rows, from, to };
+    }
+    function renderReport() {
+      if (!activeProfile || !$("reportRows")) return;
+      const { rows, from, to } = currentReportRows();
+      reportRecords = rows;
+      $("reportRows").innerHTML = rows.map(record => `<tr><td>${escapeHtml(record.company)}</td>
+        <td>${escapeHtml(record.salesPerson)}</td><td>${escapeHtml(record.status)}</td>
+        <td>${escapeHtml(record.days)} days</td><td>${formatCurrency(record.salesAmount)}</td>
+        <td>${escapeHtml(record.targetClose || "—")}</td></tr>`).join("");
+      $("reportEmpty").style.display = rows.length ? "none" : "block";
+      $("reportSummary").textContent = `${$("reportPeriod").value === "week" ? "Weekly" : "Monthly"} report: ${from} to ${to} · ${rows.length} record${rows.length === 1 ? "" : "s"}.`;
+    }
+    function refreshSalesPersonFilter() {
+      const select = $("salesPersonFilter");
+      const selected = select.value;
+      const names = [...new Set(visibleSalesRecords().map(record => record.salesPerson).filter(Boolean))].sort();
+      select.innerHTML = `<option value="">All sales people</option>${names.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("")}`;
+      if (names.includes(selected)) select.value = selected;
+    }
+    function normalizeSchool(school) {
+      if (!school.leadGenerator && LEAD_GENERATORS.has(school.responsible)) {
+        return { ...school, leadGenerator: school.responsible, responsible: "" };
+      }
+      return school;
+    }
+    function loadSchools() {
+      try {
+        const savedSchools = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        return savedSchools.map(normalizeSchool);
+      } catch {
+        return [];
+      }
+    }
+    function saveLocalSchools() { localStorage.setItem(STORAGE_KEY, JSON.stringify(schools)) }
+    function setSyncStatus(message, isError = false) {
+      $("syncStatus").textContent = message;
+      $("syncStatus").hidden = !message;
+      $("syncStatus").classList.toggle("error", isError);
+    }
+    async function persist(school) {
+      const previous = schools.find(item => item.id === school.id);
+      schools = previous
+        ? schools.map(item => item.id === school.id ? school : item)
+        : [school, ...schools];
+      saveLocalSchools();
+      render();
+      if (!db || !activeUser) return;
+      try {
+        await firebaseSdk.setDoc(firebaseSdk.doc(getCloudCollection(), school.id), school);
+        setSyncStatus("");
+      } catch (error) {
+        console.error("Could not save shared school changes:", error);
+        schools = previous
+          ? [previous, ...schools.filter(item => item.id !== school.id)]
+          : schools.filter(item => item.id !== school.id);
+        saveLocalSchools();
+        render();
+        setSyncStatus("Could not sync this change. Please try again.", true);
+        throw error;
+      }
+    }
+    async function loadFirebaseSdk() {
+      if (firebaseSdk) return;
+      const [appSdk, authSdk, firestoreSdk] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js")
+      ]);
+      firebaseSdk = { ...appSdk, ...authSdk, ...firestoreSdk };
+    }
+    function getCloudCollection() {
+      return firebaseSdk.collection(db, "schools");
+    }
+    async function syncSchoolsToCloud(records) {
+      await Promise.all(records.map(school =>
+        firebaseSdk.setDoc(firebaseSdk.doc(getCloudCollection(), school.id), school)
+      ));
+    }
+    async function subscribeToDashboard(user) {
+      activeUser = user;
+      db = firebaseSdk.getFirestore(firebaseSdk.getApp());
+      const profileRef = firebaseSdk.doc(db, "users", user.uid);
+      const profileSnapshot = await firebaseSdk.getDoc(profileRef);
+      const isBootstrapAdmin = user.email === usernameEmail("Admin");
+      activeProfile = profileSnapshot.exists()
+        ? profileSnapshot.data()
+        : { displayName: isBootstrapAdmin ? "Admin" : user.displayName || "User", role: isBootstrapAdmin ? "admin" : "sales" };
+      if (activeProfile.role === "user") activeProfile.role = "sales";
+      if (!profileSnapshot.exists() || (isBootstrapAdmin && activeProfile.role !== "admin")) {
+        activeProfile.role = isBootstrapAdmin ? "admin" : "sales";
+        activeProfile.displayName = activeProfile.displayName || activeProfile.username || user.displayName || "User";
+        await firebaseSdk.setDoc(profileRef, { ...activeProfile, email: user.email, createdAt: new Date().toISOString() }, { merge: true });
+      }
+      if (activeProfile.role === "hr") {
+        window.location.replace("school-tracker.html");
+        return;
+      }
+      $("authLoading").hidden = true;
+      $("appContent").hidden = false;
+      $("logoutButton").hidden = false;
+      const displayName = activeDisplayName();
+      const roleName = activeProfile.role === "admin" ? "Admin" : "Sales & Marketing";
+      $("userIdentity").textContent = `${displayName} · ${roleName}`;
+      $("welcomeGreeting").textContent = `Good day, ${displayName}`;
+      const isAdmin = activeProfile.role === "admin";
+      $("registerUserButton").hidden = !isAdmin;
+      $("salesPersonFilterWrap").hidden = !["admin", "sales", "user"].includes(activeProfile.role);
+      render();
+      refreshSalesPersonFilter();
+      renderSales();
+      renderItineraries();
+      setSyncStatus("");
+      if (unsubscribeSales) unsubscribeSales();
+      if (unsubscribeItineraries) unsubscribeItineraries();
+      const salesCollection = firebaseSdk.collection(db, "salesRecords");
+      const itineraryCollection = firebaseSdk.collection(db, "itineraries");
+      const canViewSalesTeam = ["admin", "sales", "user"].includes(activeProfile.role);
+      const salesQuery = canViewSalesTeam
+        ? salesCollection
+        : firebaseSdk.query(salesCollection, firebaseSdk.where("ownerUid", "==", user.uid));
+      const itineraryQuery = canViewSalesTeam
+        ? itineraryCollection
+        : firebaseSdk.query(itineraryCollection, firebaseSdk.where("ownerUid", "==", user.uid));
+      unsubscribeSales = firebaseSdk.onSnapshot(salesQuery, snapshot => {
+        salesRecords = snapshot.docs.map(record => ({ ...record.data(), id: record.id }));
+        refreshSalesPersonFilter();
+        renderSales();
+      }, error => {
+        console.error("Could not receive sales record updates:", error);
+        setSyncStatus("Sales data is unavailable. Check your connection and permissions.", true);
+      });
+      unsubscribeItineraries = firebaseSdk.onSnapshot(itineraryQuery, snapshot => {
+        itineraries = snapshot.docs.map(record => ({ ...record.data(), id: record.id }));
+        renderItineraries();
+      }, error => {
+        console.error("Could not receive itinerary updates:", error);
+        setSyncStatus("Itineraries are unavailable. Check your connection and permissions.", true);
+      });
+    }
+    async function initializeTracker() {
+      try {
+        await loadFirebaseSdk();
+        const app = firebaseSdk.getApps().length ? firebaseSdk.getApp() : firebaseSdk.initializeApp(FIREBASE_CONFIG);
+        auth = firebaseSdk.getAuth(app);
+        firebaseSdk.onAuthStateChanged(auth, user => {
+          if (!user) {
+            window.location.replace("login.html");
+            return;
+          }
+          subscribeToDashboard(user).catch(error => {
+            console.error("Could not start dashboard updates:", error);
+            setSyncStatus("Unable to load dashboard data. Check your connection and permissions.", true);
+          });
+        }, error => {
+          console.error("Could not verify sign-in:", error);
+          $("authLoading").textContent = "Unable to verify sign-in. Please refresh the page.";
+        });
+      } catch (error) {
+        console.error("Could not initialize the tracker:", error);
+        $("authLoading").textContent = "Unable to load the tracker. Please refresh the page.";
+      }
+    }
+    function escapeHtml(value = "") { return String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])) }
+    function statusClass(status) { if (status === "Email Sent") return "sent"; if (status === "Pending") return "pending"; if (status === "Responded" || status === "Meeting Scheduled") return "responded"; if (status === "Follow-up Needed") return "follow"; return "closed" }
+    function renderKanban(list) {
+      $("kanbanEmpty").hidden = list.length > 0;
+      $("kanbanBoard").innerHTML = OUTREACH_STATUSES.map(status => {
+        const cards = list.filter(school => school.status === status);
+        return `<section class="kanban-column" data-status="${escapeHtml(status)}">
+          <div class="kanban-column-head">
+            <span>${escapeHtml(status)}</span>
+            <span class="kanban-count">${cards.length}</span>
+          </div>
+          <div class="kanban-column-body">
+            ${cards.map(school => `<article class="kanban-card" draggable="true" data-school-id="${escapeHtml(school.id)}">
+              <h3 class="kanban-card-title">${escapeHtml(school.school)}</h3>
+              <div class="sub">${escapeHtml(school.contact || "No contact person")}</div>
+              <div class="kanban-card-meta">
+                <div><strong>Location:</strong> ${escapeHtml(school.location || "—")}</div>
+                <div><strong>Email:</strong> ${escapeHtml(school.email || "—")}</div>
+                <div><strong>Responsible:</strong> ${escapeHtml(school.responsible || "—")}</div>
+                <div><strong>Lead generator:</strong> ${escapeHtml(school.leadGenerator || "—")}</div>
+              </div>
+              <div class="kanban-card-actions">
+                <button class="light" type="button" data-school-action="edit" data-school-id="${escapeHtml(school.id)}">Edit</button>
+                <button class="danger" type="button" data-school-action="delete" data-school-id="${escapeHtml(school.id)}">Suspend</button>
+              </div>
+            </article>`).join("")}
+          </div>
+        </section>`;
+      }).join("");
+    }
+    function setActiveView(view) {
+      activeView = view;
+      const listActive = view === "list";
+      $("listView").hidden = !listActive;
+      $("kanbanView").hidden = listActive;
+      $("listViewButton").setAttribute("aria-pressed", String(listActive));
+      $("kanbanViewButton").setAttribute("aria-pressed", String(!listActive));
+    }
+    function visibleSchools() {
+      const q = $("search").value.toLowerCase().trim(), s = $("filterStatus").value;
+      return schools.filter(x => {
+        const statusMatches = !s || x.status === s;
+        const searchMatches = !q || [x.school, x.contact, x.location, x.email, x.phone, x.leadGenerator, x.responsible, x.notes].join(" ").toLowerCase().includes(q);
+        return !x.suspended && statusMatches && searchMatches;
+      });
+    }
+    function render() {
+      const activeSchools = schools.filter(x => !x.suspended);
+      $("totalCount").textContent = activeSchools.length;
+      $("pendingCount").textContent = activeSchools.filter(x => x.status === "Pending").length;
+      $("sentCount").textContent = activeSchools.filter(x => x.status === "Email Sent").length;
+      $("respondedCount").textContent = activeSchools.filter(x => x.status === "Responded").length;
+      const list = visibleSchools(); $("emptyState").style.display = list.length ? "none" : "block";
+      renderKanban(list);
+      setActiveView(activeView);
+      $("schoolRows").innerHTML = list.map(x => `<tr>
+    <td><div class="school">${escapeHtml(x.school)}</div><div class="sub">${escapeHtml(x.contact || "No contact person")}</div></td>
+    <td>${escapeHtml(x.location || "—")}</td>
+    <td>${escapeHtml(x.email)}<div class="sub">${escapeHtml(x.phone)}</div></td>
+    <td>${escapeHtml(x.leadGenerator || "—")}</td>
+    <td>${escapeHtml(x.responsible || "—")}</td>
+    <td>${escapeHtml(x.date || "—")}</td>
+    <td><span class="pill ${statusClass(x.status)}">${escapeHtml(x.status)}</span></td>
+    <td><div class="row-actions"><button class="light" onclick="editSchool('${x.id}')">Edit</button><button class="danger" onclick="deleteSchool('${x.id}')">Suspend</button></div></td>
+  </tr>`).join("");
+    }
+    function openModal() { $("schoolModal").classList.add("open"); document.body.style.overflow = "hidden"; }
+    function closeModal() { $("schoolModal").classList.remove("open"); document.body.style.overflow = ""; }
+    function resetForm() {
+      editingId = null;
+      if (legacyResponsibleOption) {
+        legacyResponsibleOption.remove();
+        legacyResponsibleOption = null;
+      }
+      $("schoolForm").reset();
+      $("formHeading").textContent = "Add School Contact";
+      $("saveButton").textContent = "Save School";
+      $("formStatus").textContent = "";
+    }
+    $("openModal").addEventListener("click", () => { resetForm(); openModal(); });
+    $("logoutButton").addEventListener("click", async () => {
+      try {
+        if (unsubscribeSchools) unsubscribeSchools();
+        await firebaseSdk.signOut(auth);
+      } catch (error) {
+        console.error("Could not sign out:", error);
+      }
+    });
+    $("closeModal").addEventListener("click", closeModal);
+    $("cancelModal").addEventListener("click", closeModal);
+    $("schoolModal").addEventListener("click", e => { if (e.target === $("schoolModal")) closeModal(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+    $("schoolForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const item = Object.fromEntries(fields.map(k => [k, $(k).value.trim()]));
+      const existing = editingId && schools.find(x => x.id === editingId);
+      const school = existing
+        ? { ...existing, ...item }
+        : { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), ...item, createdAt: new Date().toISOString(), suspended: false, recordStatus: "Active" };
+      $("saveButton").disabled = true;
+      $("formStatus").textContent = "Saving…";
+      try {
+        await persist(school);
+        resetForm();
+        closeModal();
+      } catch (error) {
+        $("formStatus").textContent = "Could not save this entry. Please try again.";
+      } finally {
+        $("saveButton").disabled = false;
+      }
+    });
+    $("clearButton").addEventListener("click", resetForm);
+    window.editSchool = id => {
+      const x = schools.find(v => v.id === id);
+      if (!x) return;
+      editingId = id;
+      if (x.responsible && !Array.from($("responsible").options).some(option => option.value === x.responsible)) {
+        legacyResponsibleOption = new Option(x.responsible, x.responsible);
+        $("responsible").add(legacyResponsibleOption);
+      }
+      fields.forEach(k => $(k).value = x[k] || "");
+      $("formHeading").textContent = "Edit School Contact";
+      $("saveButton").textContent = "Update School";
+      openModal();
+      $("school").focus();
+    };
+    window.deleteSchool = async id => {
+      const school = schools.find(item => item.id === id);
+      if (!school) return;
+      if (!confirm(`Suspend ${school.school}? It will be hidden but retained in Firestore.`)) return;
+      try {
+        await persist({
+          ...school,
+          suspended: true,
+          recordStatus: "Suspended",
+          suspendedAt: new Date().toISOString()
+        });
+      } catch (error) {
+        alert("Could not delete this entry. Please try again.");
+      }
+    };
+    $("listViewButton").addEventListener("click", () => setActiveView("list"));
+    $("kanbanViewButton").addEventListener("click", () => setActiveView("kanban"));
+    $("search").addEventListener("input", render);
+    $("filterStatus").addEventListener("change", render);
+
+    const kanbanBoard = $("kanbanBoard");
+    kanbanBoard.addEventListener("click", event => {
+      const button = event.target.closest("[data-school-action]");
+      if (!button) return;
+      if (button.dataset.schoolAction === "edit") window.editSchool(button.dataset.schoolId);
+      if (button.dataset.schoolAction === "delete") window.deleteSchool(button.dataset.schoolId);
+    });
+    kanbanBoard.addEventListener("dragstart", event => {
+      const card = event.target.closest(".kanban-card");
+      if (!card) return;
+      event.dataTransfer.setData("text/plain", card.dataset.schoolId);
+      event.dataTransfer.effectAllowed = "move";
+      card.classList.add("dragging");
+    });
+    kanbanBoard.addEventListener("dragend", event => {
+      const card = event.target.closest(".kanban-card");
+      if (card) card.classList.remove("dragging");
+      kanbanBoard.querySelectorAll(".kanban-column.drag-over").forEach(column => column.classList.remove("drag-over"));
+    });
+    kanbanBoard.addEventListener("dragover", event => {
+      const column = event.target.closest(".kanban-column");
+      if (!column) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+      column.classList.add("drag-over");
+    });
+    kanbanBoard.addEventListener("dragleave", event => {
+      const column = event.target.closest(".kanban-column");
+      if (column && !column.contains(event.relatedTarget)) column.classList.remove("drag-over");
+    });
+    kanbanBoard.addEventListener("drop", async event => {
+      const column = event.target.closest(".kanban-column");
+      if (!column) return;
+      event.preventDefault();
+      const school = schools.find(item => item.id === event.dataTransfer.getData("text/plain"));
+      const status = column.dataset.status;
+      if (!school || school.suspended || school.status === status) return;
+      try {
+        await persist({ ...school, status });
+      } catch (error) {
+        console.error("Could not move lead to another status:", error);
+      }
+    });
+    function csvCell(v) { return '"' + String(v ?? "").replace(/"/g, '""') + '"' }
+    $("csvButton").addEventListener("click", () => {
+      const headers = ["School Name", "Contact Person", "Location", "Email", "Contact Number", "Status", "Last Contact Date", "Lead Generator", "Responsible Person", "Additional Information"];
+      const rows = visibleSchools().map(x => [x.school, x.contact, x.location, x.email, x.phone, x.suspended ? "Suspended" : x.status, x.date, x.leadGenerator, x.responsible, x.notes]);
+      const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(csvCell).join(",")).join("\r\n");
+      downloadBlob(csv, "school-outreach-contacts.csv", "text/csv;charset=utf-8;");
+    });
+    function downloadBlob(content, name, type) { const blob = new Blob([content], { type }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url) }
+    $("pdfButton").addEventListener("click", () => {
+      const list = visibleSchools();
+      if (!list.length) { alert("There are no school records to export."); return }
+      if (!window.jspdf) { alert("The PDF library could not load. Use your browser's Print option and choose Save as PDF."); window.print(); return }
+      const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const left = 14, width = 182; let y = 17;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.text("School Outreach Tracker", left, y); y += 8;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text("Exported: " + new Date().toLocaleString(), left, y); y += 8;
+      list.forEach((x, i) => {
+        const lines = [
+          `School: ${x.school || ""}`,
+          `Contact: ${x.contact || "—"} | Email: ${x.email || "—"} | Number: ${x.phone || "—"}`,
+          `Location: ${x.location || "—"}`,
+          `Status: ${x.suspended ? "Suspended" : x.status || "—"} | Last Contact: ${x.date || "—"}`,
+          `Lead Generator: ${x.leadGenerator || "—"}`,
+          `Responsible Person: ${x.responsible || "—"}`,
+          `Additional Information: ${x.notes || "—"}`
+        ];
+        const wrapped = lines.flatMap((line, j) => doc.splitTextToSize(line, width).map(t => ({ text: t, bold: j === 0 })));
+        const blockHeight = wrapped.length * 4.5 + 5;
+        if (y + blockHeight > 280) { doc.addPage(); y = 17 }
+        wrapped.forEach(line => { doc.setFont("helvetica", line.bold ? "bold" : "normal"); doc.setFontSize(9); doc.text(line.text, left, y); y += 4.5 });
+        y += 5; doc.setDrawColor(220); doc.line(left, y - 2, left + width, y - 2);
+      });
+      doc.save("school-outreach-contacts.pdf");
+    });
+
+    $("addSalesRecordButton").addEventListener("click", () => {
+      resetSalesForm();
+      openFeatureModal("salesModal");
+    });
+    $("salesForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const existing = editingSalesId && visibleSalesRecords().find(item => item.id === editingSalesId);
+      if (editingSalesId && !existing) {
+        $("salesFormStatus").textContent = "This company record is no longer available to edit.";
+        return;
+      }
+      const values = {
+        company: $("salesCompany").value.trim(),
+        salesPerson: $("salesPerson").value.trim(),
+        status: $("dealStatus").value,
+        days: Number($("dealDays").value),
+        salesAmount: Number($("salesAmount").value) || 0,
+        salesDate: $("salesDate").value,
+        targetClose: $("targetClose").value
+      };
+      const record = existing
+        ? { ...existing, ...values }
+        : {
+          id: recordId(),
+          ...values,
+          ownerUid: activeUser.uid,
+          ownerName: activeDisplayName(),
+          recordStatus: "Active",
+          suspended: false,
+          createdAt: new Date().toISOString()
+        };
+      $("saveSalesButton").disabled = true;
+      $("salesFormStatus").textContent = "Saving…";
+      try {
+        await saveCloudRecord("salesRecords", record);
+        closeFeatureModal("salesModal");
+      } catch (error) {
+        console.error("Could not save sales record:", error);
+        $("salesFormStatus").textContent = `Could not save company: ${error.message}`;
+      } finally {
+        $("saveSalesButton").disabled = false;
+      }
+    });
+    $("salesRows").addEventListener("click", async event => {
+      const editButton = event.target.closest("[data-edit-sales]");
+      if (editButton) {
+        const record = visibleSalesRecords().find(item => item.id === editButton.dataset.editSales);
+        if (!record || !canManageRecord(record)) return;
+        editingSalesId = record.id;
+        $("salesCompany").value = record.company || "";
+        $("salesPerson").value = record.salesPerson || "";
+        $("dealStatus").value = record.status || "Under Negotiation";
+        $("dealDays").value = String(record.days || 30);
+        $("salesAmount").value = Number(record.salesAmount) || 0;
+        $("salesDate").value = record.salesDate || dateKey(new Date());
+        $("targetClose").value = record.targetClose || "";
+        $("salesFormHeading").textContent = "Edit Company Sales Record";
+        $("saveSalesButton").textContent = "Update Company";
+        $("salesFormStatus").textContent = "";
+        openFeatureModal("salesModal");
+        return;
+      }
+      const button = event.target.closest("[data-suspend-sales]");
+      if (!button) return;
+      const record = visibleSalesRecords().find(item => item.id === button.dataset.suspendSales);
+      if (!record || !canManageRecord(record) || !confirm(`Suspend ${record.company}? It will be hidden but retained in Firestore.`)) return;
+      try {
+        await saveCloudRecord("salesRecords", {
+          ...record,
+          recordStatus: "Suspended",
+          suspended: true,
+          suspendedAt: new Date().toISOString()
+        });
+      }
+      catch (error) {
+        console.error("Could not suspend sales record:", error);
+        alert(`Could not suspend sales record: ${error.message}`);
+      }
+    });
+
+    $("addItineraryButton").addEventListener("click", () => {
+      $("itineraryForm").reset();
+      $("itineraryDate").value = dateKey(new Date());
+      $("itineraryFormStatus").textContent = "";
+      openFeatureModal("itineraryModal");
+    });
+    $("itineraryForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const item = {
+        id: recordId(),
+        title: $("itineraryTitle").value.trim(),
+        date: $("itineraryDate").value,
+        time: $("itineraryTime").value,
+        location: $("itineraryLocation").value.trim(),
+        notes: $("itineraryNotes").value.trim(),
+        ownerUid: activeUser.uid,
+        ownerName: activeDisplayName(),
+        recordStatus: "Active",
+        suspended: false,
+        createdAt: new Date().toISOString()
+      };
+      $("saveItineraryButton").disabled = true;
+      $("itineraryFormStatus").textContent = "Saving…";
+      try {
+        await saveCloudRecord("itineraries", item);
+        $("itineraryForm").reset();
+        closeFeatureModal("itineraryModal");
+      } catch (error) {
+        console.error("Could not save itinerary:", error);
+        $("itineraryFormStatus").textContent = `Could not save itinerary: ${error.message}`;
+      } finally {
+        $("saveItineraryButton").disabled = false;
+      }
+    });
+    $("itineraryList").addEventListener("click", async event => {
+      const button = event.target.closest("[data-suspend-itinerary]");
+      if (!button) return;
+      const item = visibleItineraries().find(entry => entry.id === button.dataset.suspendItinerary);
+      if (!item || !canManageRecord(item) || !confirm(`Suspend itinerary “${item.title}”? It will be hidden but retained in Firestore.`)) return;
+      try {
+        await saveCloudRecord("itineraries", {
+          ...item,
+          recordStatus: "Suspended",
+          suspended: true,
+          suspendedAt: new Date().toISOString()
+        });
+      }
+      catch (error) {
+        console.error("Could not suspend itinerary:", error);
+        alert(`Could not suspend itinerary: ${error.message}`);
+      }
+    });
+    document.querySelectorAll("[data-close-modal]").forEach(button => button.addEventListener("click", () => closeFeatureModal(button.dataset.closeModal)));
+    ["salesModal", "itineraryModal"].forEach(id => $(id).addEventListener("click", event => {
+      if (event.target === $(id)) closeFeatureModal(id);
+    }));
+    $("itineraryCalendar").addEventListener("click", event => {
+      if (event.target.closest("a")) return;
+      const day = event.target.closest(".calendar-day");
+      if (!day) return;
+      selectedCalendarDate = day.dataset.date;
+      renderCalendar();
+    });
+    $("itineraryCalendar").addEventListener("keydown", event => {
+      if (event.target.closest("a")) return;
+      const day = event.target.closest(".calendar-day");
+      if (!day || !["Enter", " "].includes(event.key)) return;
+      event.preventDefault();
+      selectedCalendarDate = day.dataset.date;
+      renderCalendar();
+    });
+    $("calendarMonthView").addEventListener("click", () => {
+      calendarView = "month";
+      $("calendarMonthView").setAttribute("aria-pressed", "true");
+      $("calendarWeekView").setAttribute("aria-pressed", "false");
+      renderCalendar();
+    });
+    $("calendarWeekView").addEventListener("click", () => {
+      calendarView = "week";
+      $("calendarMonthView").setAttribute("aria-pressed", "false");
+      $("calendarWeekView").setAttribute("aria-pressed", "true");
+      renderCalendar();
+    });
+    $("calendarPrevious").addEventListener("click", () => {
+      calendarCursor = calendarView === "week"
+        ? new Date(calendarCursor.getFullYear(), calendarCursor.getMonth(), calendarCursor.getDate() - 7)
+        : new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() - 1, 1);
+      selectedCalendarDate = dateKey(calendarCursor);
+      renderCalendar();
+    });
+    $("calendarNext").addEventListener("click", () => {
+      calendarCursor = calendarView === "week"
+        ? new Date(calendarCursor.getFullYear(), calendarCursor.getMonth(), calendarCursor.getDate() + 7)
+        : new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + 1, 1);
+      selectedCalendarDate = dateKey(calendarCursor);
+      renderCalendar();
+    });
+    $("salesMonthPicker").value = dateKey(new Date()).slice(0, 7);
+    $("salesMonthPicker").addEventListener("change", renderMonthlySales);
+    $("monthlySalesCalendar").addEventListener("click", event => {
+      const button = event.target.closest("[data-sales-month]");
+      if (!button) return;
+      $("salesMonthPicker").value = button.dataset.salesMonth;
+      renderMonthlySales();
+    });
+    $("reportDate").value = dateKey(new Date());
+    $("generateReportButton").addEventListener("click", renderReport);
+    $("reportPeriod").addEventListener("change", renderReport);
+    $("reportDate").addEventListener("change", renderReport);
+    $("salesPersonFilter").addEventListener("change", renderReport);
+    $("exportSalesReport").addEventListener("click", () => {
+      if (!reportRecords.length) {
+        alert("There are no sales records in this report to export.");
+        return;
+      }
+      const headers = ["Company", "Sales Person", "Status", "Days", "Sales Amount", "Sales Date", "Target Close"];
+      const rows = reportRecords.map(record => [record.company, record.salesPerson, record.status, record.days, record.salesAmount, record.salesDate, record.targetClose]);
+      const csv = "\uFEFF" + [headers, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
+      downloadBlob(csv, "cbsi-sales-report.csv", "text/csv;charset=utf-8;");
+    });
+
+    initializeTracker();
+  </script>
+</body>
+
+</html>
