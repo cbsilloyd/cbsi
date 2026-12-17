@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register User · CBSI</title>
+  <style>
+    :root {
+      --navy: #202447;
+      --orange: #fd6402;
+      --ink: #202437;
+      --muted: #70778b;
+      --line: #e6e8ef;
+      --bg: #f5f6fa
+    }
+
+    * { box-sizing: border-box }
+    body { min-height: 100vh; margin: 0; padding: 22px; display: grid; place-items: center; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, Segoe UI, Arial, sans-serif }
+    .card { width: min(620px, 100%); padding: 28px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 12px 32px #20244712 }
+    .brand { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 20px }
+    .brand img { width: 220px; max-width: 62%; height: auto; object-fit: contain }
+    .eyebrow { color: var(--orange); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase }
+    h1 { margin: 4px 0 5px; color: var(--navy); font-size: 25px }
+    .intro, #registerStatus { color: var(--muted); font-size: 13px }
+    .field { display: flex; flex-direction: column; gap: 6px; margin: 16px 0 }
+    label { color: #4c5266; font-size: 12px; font-weight: 700 }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #dce1ed; border-radius: 9px; background: #fbfcff; color: var(--ink); font: inherit }
+    input:focus, select:focus { border-color: #6675d7; outline: 0; box-shadow: 0 0 0 3px #6675d71c }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px }
+    button, .back-link { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 10px 15px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer }
+    button { background: var(--orange); color: #fff }
+    button:disabled { cursor: wait; opacity: .7 }
+    .back-link { background: #eef0f6; color: var(--navy) }
+    #registerStatus { min-height: 1.5em; margin: 12px 0 0 }
+    #registerStatus.error { color: #a33a2a }
+    [hidden] { display: none !important }
+    @media(max-width:520px) { .card { padding: 20px } }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <div class="brand">
+      <img src="img/cbsilogow.png" alt="Clasen Business Solutions">
+      <a class="back-link" href="index.html">Dashboard</a>
+    </div>
+    <div class="eyebrow">CBSI Sales</div>
+    <h1>Register User</h1>
+    <p class="intro">Signed in as <strong id="adminDisplayName">Checking administrator access…</strong></p>
+    <p id="accessStatus" class="intro" role="status" aria-live="polite"></p>
+    <form id="registerForm" hidden>
+      <div class="field">
+        <label for="displayName">Display name *</label>
+        <input id="displayName" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="email">Email *</label>
+        <input id="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Temporary password *</label>
+        <input id="password" type="password" minlength="6" autocomplete="new-password" required>
+      </div>
+      <div class="field">
+        <label for="role">Role *</label>
+        <select id="role" required>
+          <option value="sales">Sales &amp; Marketing</option>
+          <option value="hr">HR</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button id="createUserButton" type="submit">Create user</button>
+        <a class="back-link" href="index.html">Cancel</a>
+      </div>
+      <p id="registerStatus" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <script type="module">
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD1FVjJgPYW9xSuX1k2BEQ8fSQlf_7i7ec",
+      authDomain: "acs-leads-78116.firebaseapp.com",
+      projectId: "acs-leads-78116",
+      storageBucket: "acs-leads-78116.firebasestorage.app",
+      messagingSenderId: "834891276513",
+      appId: "1:834891276513:web:3af738b4af3fc0e4f0d7a0",
+      measurementId: "G-2MSL0WJZLD"
+    };
+    const $ = id => document.getElementById(id);
+    let firebaseSdk, auth, db, adminUser;
+
+    function setStatus(message, isError = false) {
+      $("registerStatus").textContent = message;
+      $("registerStatus").classList.toggle("error", isError);
+    }
+
+    async function initializeRegistration() {
+      try {
+        const [appSdk, authSdk, firestoreSdk] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js")
+        ]);
+        firebaseSdk = { ...appSdk, ...authSdk, ...firestoreSdk };
+        const app = firebaseSdk.getApps().length ? firebaseSdk.getApp() : firebaseSdk.initializeApp(FIREBASE_CONFIG);
+        auth = firebaseSdk.getAuth(app);
+        db = firebaseSdk.getFirestore(app);
+        firebaseSdk.onAuthStateChanged(auth, async user => {
+          if (!user) {
+            window.location.replace("login.html");
+            return;
+          }
+          adminUser = user;
+          try {
+            const profile = await firebaseSdk.getDoc(firebaseSdk.doc(db, "users", user.uid));
+            const data = profile.exists() ? profile.data() : {};
+            if (data.role !== "admin") {
+              $("accessStatus").textContent = "Only administrators can register users. Returning to the dashboard…";
+              window.setTimeout(() => window.location.replace("index.html"), 1200);
+              return;
+            }
+            $("adminDisplayName").textContent = data.displayName || data.username || "Admin";
+            $("registerForm").hidden = false;
+          } catch (error) {
+            console.error("Could not verify administrator access:", error);
+            $("accessStatus").textContent = `Unable to verify administrator access: ${error.message}`;
+          }
+        }, error => {
+          console.error("Could not verify sign-in:", error);
+          $("accessStatus").textContent = `Could not verify sign-in: ${error.message}`;
+        });
+      } catch (error) {
+        console.error("Could not initialize registration:", error);
+        $("accessStatus").textContent = `Could not connect to CBSI: ${error.message}`;
+      }
+    }
+
+    $("registerForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const displayName = $("displayName").value.trim();
+      const email = $("email").value.trim().toLowerCase();
+      const password = $("password").value;
+      const role = $("role").value;
+      if (!adminUser || !displayName || !email || !["sales", "hr", "admin"].includes(role)) return;
+      $("createUserButton").disabled = true;
+      setStatus("Creating account…");
+      let registrationApp, registrationAuth, createdUser;
+      try {
+        registrationApp = firebaseSdk.initializeApp(FIREBASE_CONFIG, `registration-${Date.now()}`);
+        registrationAuth = firebaseSdk.getAuth(registrationApp);
+        const credential = await firebaseSdk.createUserWithEmailAndPassword(registrationAuth, email, password);
+        createdUser = credential.user;
+        await firebaseSdk.setDoc(firebaseSdk.doc(db, "users", createdUser.uid), {
+          displayName,
+          email,
+          role,
+          createdAt: new Date().toISOString(),
+          createdBy: adminUser.uid
+        });
+        $("registerForm").reset();
+        setStatus(`${displayName} was registered as ${role === "sales" ? "Sales & Marketing" : role.toUpperCase()}.`);
+      } catch (error) {
+        console.error("Could not register user:", error);
+        if (createdUser) {
+          try { await firebaseSdk.deleteUser(createdUser); }
+          catch (cleanupError) { console.error("Could not clean up incomplete registration:", cleanupError); }
+        }
+        setStatus(error.code === "auth/email-already-in-use"
+          ? "That email is already registered."
+          : `Could not register user: ${error.message}`, true);
+      } finally {
+        if (registrationAuth) await firebaseSdk.signOut(registrationAuth).catch(error => console.error("Could not close registration session:", error));
+        if (registrationApp) await firebaseSdk.deleteApp(registrationApp).catch(error => console.error("Could not close registration app:", error));
+        $("password").value = "";
+        $("createUserButton").disabled = false;
+      }
+    });
+
+    initializeRegistration();
+  </script>
+</body>
+
+</html>

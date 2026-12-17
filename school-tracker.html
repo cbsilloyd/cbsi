@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School Outreach Tracker · CBSI</title>
+  <style>
+    :root {
+      --navy: #202447;
+      --orange: #fd6402;
+      --ink: #202437;
+      --muted: #70778b;
+      --line: #e6e8ef;
+      --bg: #f5f6fa
+    }
+
+    * { box-sizing: border-box }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, Segoe UI, Arial, sans-serif }
+    header { background: var(--navy); color: #fff; padding: 22px max(20px, calc((100% - 1180px)/2)) }
+    header img { width: 215px; max-width: 70%; height: auto; object-fit: contain }
+    header h1 { margin: 10px 0 2px; font-size: 26px }
+    header p { margin: 0; color: #d9dbea }
+    main { max-width: 1180px; margin: 24px auto; padding: 0 20px 50px }
+    .account-toolbar, .toolbar, .filters, .actions, .view-toggle { display: flex; align-items: center; gap: 9px; flex-wrap: wrap }
+    .account-toolbar { justify-content: flex-end; margin-bottom: 16px }
+    .account-identity { margin-right: auto }
+    .account-identity strong { display: block; color: var(--navy) }
+    .account-identity p { margin: 0; color: var(--muted); font-size: 12px }
+    .toolbar { justify-content: space-between; margin-bottom: 14px }
+    .toolbar h2 { margin: 0; color: var(--navy); font-size: 18px }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 16px 0 }
+    .stat, .panel { border: 1px solid var(--line); border-radius: 13px; background: #fff; box-shadow: 0 3px 14px #20244708 }
+    .stat { padding: 15px 18px }
+    .stat span { display: block; color: var(--muted); font-size: 12px; font-weight: 600 }
+    .stat strong { color: var(--navy); font-size: 24px }
+    .panel { padding: 20px; margin-bottom: 18px }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #dce1ed; border-radius: 8px; background: #fbfcff; color: var(--ink); font: inherit }
+    label { color: #4c5266; font-size: 12px; font-weight: 700 }
+    button, .button-link { border: 0; border-radius: 8px; padding: 9px 13px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none }
+    .primary { background: var(--orange); color: #fff }
+    .secondary { background: var(--navy); color: #fff }
+    .light { background: #eef0f6; color: var(--navy) }
+    .danger { background: #fff0ed; color: #b93820 }
+    button:hover { filter: brightness(.97) }
+    .view-toggle { padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: #f5f7fc }
+    .view-toggle button { background: transparent; color: #62697d; padding: 6px 10px }
+    .view-toggle button[aria-pressed="true"] { background: var(--navy); color: #fff }
+    .filters input { width: min(360px, 100%) }
+    .filters select { width: 185px }
+    .table-wrap { display: block; width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x pan-y; border: 1px solid var(--line); border-radius: 10px; background: #fff }
+    .school-table-scroll { scrollbar-width: thin; scrollbar-color: #9da6c0 #f0f2f7 }
+    .school-table-scroll:focus-visible { outline: 3px solid #6675d766; outline-offset: 2px }
+    .school-table-scroll::-webkit-scrollbar { height: 10px }
+    .school-table-scroll::-webkit-scrollbar-thumb { border-radius: 10px; background: #9da6c0 }
+    .school-table-scroll::-webkit-scrollbar-track { background: #f0f2f7 }
+    table { width: max-content; min-width: 980px; border-collapse: collapse }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
+    th { background: #f4f6fb; color: #555d79; font-size: 11px; text-transform: uppercase; letter-spacing: .06em }
+    td { font-size: 13px }
+    .school { color: var(--navy); font-weight: 700 }
+    .sub, .footer-note { color: var(--muted); font-size: 12px }
+    .pill { display: inline-block; padding: 4px 9px; border-radius: 20px; background: #eef0f6; color: #4e5570; font-size: 11px; font-weight: 700 }
+    .pill.sent { background: #e7f6ed; color: #187343 }
+    .pill.pending { background: #fff3df; color: #946000 }
+    .pill.responded { background: #e8f0ff; color: #2856a6 }
+    .pill.follow { background: #f2eaff; color: #7041a5 }
+    .empty { padding: 24px; color: var(--muted); text-align: center }
+    .row-actions { display: flex; gap: 6px }
+    .row-actions button, .kanban-card-actions button { padding: 6px 9px; font-size: 11px }
+    .kanban-board { display: grid; grid-auto-columns: minmax(230px, 1fr); grid-auto-flow: column; gap: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x pan-y }
+    .kanban-column { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #f7f8fc }
+    .kanban-column-head { display: flex; justify-content: space-between; padding-bottom: 9px; color: var(--navy); font-size: 13px; font-weight: 700 }
+    .kanban-column-body { display: flex; flex-direction: column; gap: 9px }
+    .kanban-card { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff }
+    .kanban-card-title { margin: 0 0 4px; color: var(--navy); font-size: 14px }
+    .kanban-card-meta { display: grid; gap: 4px; margin-top: 9px; color: #62697d; font-size: 11px }
+    .kanban-card-actions { display: flex; gap: 7px; margin-top: 10px }
+    .kanban-column.drag-over { border-color: var(--orange); background: #fff8f2 }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 16px; background: #0f142da8 }
+    .modal-backdrop.open { display: flex }
+    .modal { width: min(780px, 100%); max-height: 92vh; overflow: auto; border-radius: 16px; background: #fff }
+    .modal-head { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 16px 22px; background: var(--navy); color: #fff }
+    .modal-head h2 { margin: 0; font-size: 18px }
+    #schoolForm { padding: 22px }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px }
+    .field { display: flex; flex-direction: column; gap: 6px }
+    .field.full { grid-column: 1/-1 }
+    textarea { min-height: 110px; resize: vertical }
+    .form-status, .sync-status { color: #a33a2a; font-size: 13px }
+    [hidden] { display: none !important }
+    @media(max-width:700px) {
+      .stats { grid-template-columns: repeat(2, 1fr) }
+      .form-grid { grid-template-columns: 1fr }
+      .field.full { grid-column: auto }
+      .panel { padding: 14px }
+      .filters, .filters input, .filters select { width: 100% }
+    }
+    @media print {
+      header, .account-toolbar, .stats, .add-toolbar, .filters, .actions, .view-toggle, .row-actions, .footer-note { display: none !important }
+      main { max-width: none; margin: 0; padding: 0 }
+      .panel { border: 0; box-shadow: none; padding: 0 }
+      .table-wrap { overflow: visible; border: 0 }
+      table { width: 100%; min-width: 0 }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <img src="img/cbsilogow.png" alt="Clasen Business Solutions">
+    <h1>School Outreach Tracker</h1>
+    <p>Manage school contacts, outreach notes, and follow-up statuses.</p>
+  </header>
+  <p id="authLoading" class="empty" role="status">Loading school tracker…</p>
+  <main id="appContent" hidden>
+    <div class="account-toolbar">
+      <div class="account-identity">
+        <strong id="userIdentity"></strong>
+        <p id="welcomeGreeting">Good day</p>
+      </div>
+      <p class="sync-status" id="syncStatus" role="status" aria-live="polite" hidden></p>
+      <a class="button-link light" id="dashboardLink" href="index.html">Back to Sales Dashboard</a>
+      <button class="light" type="button" id="logoutButton">Sign out</button>
+    </div>
+    <section class="stats" aria-label="Outreach summary">
+      <div class="stat"><span>Total Schools</span><strong id="totalCount">0</strong></div>
+      <div class="stat"><span>Pending</span><strong id="pendingCount">0</strong></div>
+      <div class="stat"><span>Emails Sent</span><strong id="sentCount">0</strong></div>
+      <div class="stat"><span>Responded</span><strong id="respondedCount">0</strong></div>
+    </section>
+    <div class="add-toolbar toolbar">
+      <h2>School Contacts</h2>
+      <button class="primary" type="button" id="openModal">＋ Add School</button>
+    </div>
+    <section class="panel">
+      <div class="toolbar">
+        <div class="view-toggle" role="group" aria-label="Choose lead view">
+          <button id="listViewButton" type="button" aria-pressed="true">List view</button>
+          <button id="kanbanViewButton" type="button" aria-pressed="false">Kanban view</button>
+        </div>
+        <div class="filters">
+          <input id="search" type="search" placeholder="Search school, contact, email, lead generator, responsible person...">
+          <select id="filterStatus">
+            <option value="">All statuses</option>
+            <option>Pending</option><option>Email Sent</option><option>Follow-up Needed</option>
+            <option>Responded</option><option>Meeting Scheduled</option><option>Not Interested</option><option>Completed</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions" style="margin-bottom:12px">
+        <button class="secondary" type="button" id="csvButton">Export CSV</button>
+        <button class="secondary" type="button" id="pdfButton">Export PDF</button>
+      </div>
+      <p class="footer-note">Swipe left or right across the table to view all columns.</p>
+      <div class="table-wrap school-table-scroll" id="listView" role="region" aria-label="School contacts table; swipe horizontally to view more columns" tabindex="0">
+        <table>
+          <thead><tr><th>School / Contact</th><th>Location</th><th>Email / Number</th><th>Lead Generator</th><th>Responsible Person</th><th>Last Contact</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="schoolRows"></tbody>
+        </table>
+        <div class="empty" id="emptyState">No school contacts yet. Add your first school.</div>
+      </div>
+      <div id="kanbanView" hidden>
+        <div class="kanban-board" id="kanbanBoard"></div>
+        <div class="empty" id="kanbanEmpty" hidden>No active leads match your filters.</div>
+      </div>
+      <p class="footer-note">Swipe horizontally to see all columns. Entries are shared with your CBSI team; export a CSV backup regularly.</p>
+    </section>
+    <div class="modal-backdrop" id="schoolModal" role="dialog" aria-modal="true" aria-labelledby="formHeading">
+      <section class="modal">
+        <div class="modal-head"><h2 id="formHeading">Add School Contact</h2><button class="light" type="button" id="closeModal">Close</button></div>
+        <form id="schoolForm">
+          <div class="form-grid">
+            <div class="field"><label for="school">School Name *</label><input id="school" required placeholder="e.g. University of Example"></div>
+            <div class="field"><label for="contact">Contact Person</label><input id="contact" placeholder="Full name / position"></div>
+            <div class="field"><label for="email">Email Address</label><input id="email" type="email" placeholder="name@school.edu.ph"></div>
+            <div class="field"><label for="phone">Contact Number</label><input id="phone" type="tel" placeholder="+63 9XX XXX XXXX"></div>
+            <div class="field"><label for="location">Location</label><select id="location"><option value="">Select location</option><option>Luzon</option><option>Visayas</option><option>Mindanao</option></select></div>
+            <div class="field"><label for="status">Outreach Status</label><select id="status"><option>Pending</option><option>Email Sent</option><option>Follow-up Needed</option><option>Responded</option><option>Meeting Scheduled</option><option>Not Interested</option><option>Completed</option></select></div>
+            <div class="field"><label for="date">Last Contact Date</label><input id="date" type="date"></div>
+            <div class="field"><label for="leadGenerator">Lead Generator</label><select id="leadGenerator"><option value="">Select lead generator</option><option>Mc Zelery Clasen</option><option>Celestina Abanilla</option></select></div>
+            <div class="field"><label for="responsible">Responsible Person</label><select id="responsible"><option value="">Select responsible person</option><option>John Lloyd Berdin</option><option>Maryneth Sumalinog</option><option>Cleofel Maranon</option></select></div>
+            <div class="field full"><label for="notes">Additional Information / Notes</label><textarea id="notes" placeholder="School background, requirements, conversation notes, next steps, and follow-up details."></textarea></div>
+          </div>
+          <div class="actions" style="margin-top:16px">
+            <button class="primary" type="submit" id="saveButton">Save School</button>
+            <button class="light" type="button" id="clearButton">Clear Form</button>
+            <button class="light" type="button" id="cancelModal">Cancel</button>
+          </div>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script type="module">
+    const STORAGE_KEY = "schoolOutreachTracker_v1";
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD1FVjJgPYW9xSuX1k2BEQ8fSQlf_7i7ec",
+      authDomain: "acs-leads-78116.firebaseapp.com",
+      projectId: "acs-leads-78116",
+      storageBucket: "acs-leads-78116.firebasestorage.app",
+      messagingSenderId: "834891276513",
+      appId: "1:834891276513:web:3af738b4af3fc0e4f0d7a0",
+      measurementId: "G-2MSL0WJZLD"
+    };
+    const LEAD_GENERATORS = new Set(["Mc Zelery Clasen", "Celestina Abanilla"]);
+    const OUTREACH_STATUSES = ["Pending", "Email Sent", "Follow-up Needed", "Responded", "Meeting Scheduled", "Not Interested", "Completed"];
+    const fields = ["school", "contact", "email", "phone", "location", "status", "date", "leadGenerator", "responsible", "notes"];
+    const $ = id => document.getElementById(id);
+    let schools = loadSchools();
+    let editingId = null, activeView = "list", legacyResponsibleOption = null;
+    let db, auth, activeUser, firebaseSdk, unsubscribeSchools;
+    let activeDisplayName = "User", canConvertLeads = false;
+
+    function normalizeSchool(school) {
+      if (!school.leadGenerator && LEAD_GENERATORS.has(school.responsible)) {
+        return { ...school, leadGenerator: school.responsible, responsible: "" };
+      }
+      return school;
+    }
+    function loadSchools() {
+      try {
+        return (JSON.parse(localStorage.getItem(STORAGE_KEY)) || []).map(normalizeSchool);
+      } catch {
+        return [];
+      }
+    }
+    function saveLocalSchools() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(schools));
+    }
+    function isActiveSchool(school) {
+      return !school.suspended && school.recordStatus !== "Suspended";
+    }
+    function currentDateKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+    function setSyncStatus(message, isError = false) {
+      $("syncStatus").textContent = message;
+      $("syncStatus").hidden = !message;
+      $("syncStatus").style.color = isError ? "#a33a2a" : "#187343";
+    }
+    function getCloudCollection() {
+      return firebaseSdk.collection(db, "schools");
+    }
+    async function syncSchoolsToCloud(records) {
+      await Promise.all(records.map(school =>
+        firebaseSdk.setDoc(firebaseSdk.doc(getCloudCollection(), school.id), school)
+      ));
+    }
+    async function persist(school) {
+      const previous = schools.find(item => item.id === school.id);
+      schools = previous ? schools.map(item => item.id === school.id ? school : item) : [school, ...schools];
+      saveLocalSchools();
+      render();
+      try {
+        await firebaseSdk.setDoc(firebaseSdk.doc(getCloudCollection(), school.id), school);
+        setSyncStatus("");
+      } catch (error) {
+        console.error("Could not save shared school changes:", error);
+        schools = previous ? schools.map(item => item.id === school.id ? previous : item) : schools.filter(item => item.id !== school.id);
+        saveLocalSchools();
+        render();
+        setSyncStatus("Could not sync this change. Please try again.", true);
+        throw error;
+      }
+    }
+    function escapeHtml(value = "") {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[character]));
+    }
+    function statusClass(status) {
+      if (status === "Email Sent") return "sent";
+      if (status === "Pending") return "pending";
+      if (status === "Responded" || status === "Meeting Scheduled") return "responded";
+      if (status === "Follow-up Needed") return "follow";
+      return "";
+    }
+    function visibleSchools() {
+      const query = $("search").value.toLowerCase().trim();
+      const status = $("filterStatus").value;
+      return schools.filter(school => {
+        const statusMatches = !status || school.status === status;
+        const searchMatches = !query || [
+          school.school, school.contact, school.location, school.email, school.phone,
+          school.leadGenerator, school.responsible, school.notes
+        ].join(" ").toLowerCase().includes(query);
+        return isActiveSchool(school) && statusMatches && searchMatches;
+      });
+    }
+    function renderKanban(list) {
+      $("kanbanEmpty").hidden = list.length > 0;
+      $("kanbanBoard").innerHTML = OUTREACH_STATUSES.map(status => {
+        const cards = list.filter(school => school.status === status);
+        return `<section class="kanban-column" data-status="${escapeHtml(status)}">
+          <div class="kanban-column-head"><span>${escapeHtml(status)}</span><span>${cards.length}</span></div>
+          <div class="kanban-column-body">${cards.map(school => `<article class="kanban-card" draggable="true" data-school-id="${escapeHtml(school.id)}">
+            <h3 class="kanban-card-title">${escapeHtml(school.school)}</h3>
+            <div class="sub">${escapeHtml(school.contact || "No contact person")}</div>
+            <div class="kanban-card-meta">
+              <div><strong>Location:</strong> ${escapeHtml(school.location || "—")}</div>
+              <div><strong>Email:</strong> ${escapeHtml(school.email || "—")}</div>
+              <div><strong>Responsible:</strong> ${escapeHtml(school.responsible || "—")}</div>
+              <div><strong>Lead generator:</strong> ${escapeHtml(school.leadGenerator || "—")}</div>
+            </div>
+            <div class="kanban-card-actions">
+              <button class="light" type="button" data-school-action="edit" data-school-id="${escapeHtml(school.id)}">Edit</button>
+              <button class="danger" type="button" data-school-action="suspend" data-school-id="${escapeHtml(school.id)}">Suspend</button>
+              ${canConvertLeads ? `<button class="primary" type="button" data-school-action="convert" data-school-id="${escapeHtml(school.id)}" ${school.pipelineRecordId ? "disabled" : ""}>${school.pipelineRecordId ? "In pipeline" : "Convert to Pipeline"}</button>` : ""}
+            </div>
+          </article>`).join("")}</div></section>`;
+      }).join("");
+    }
+    function setActiveView(view) {
+      activeView = view;
+      const listActive = view === "list";
+      $("listView").hidden = !listActive;
+      $("kanbanView").hidden = listActive;
+      $("listViewButton").setAttribute("aria-pressed", String(listActive));
+      $("kanbanViewButton").setAttribute("aria-pressed", String(!listActive));
+    }
+    function render() {
+      const activeSchools = schools.filter(isActiveSchool);
+      $("totalCount").textContent = activeSchools.length;
+      $("pendingCount").textContent = activeSchools.filter(school => school.status === "Pending").length;
+      $("sentCount").textContent = activeSchools.filter(school => school.status === "Email Sent").length;
+      $("respondedCount").textContent = activeSchools.filter(school => school.status === "Responded").length;
+      const list = visibleSchools();
+      $("emptyState").style.display = list.length ? "none" : "block";
+      renderKanban(list);
+      setActiveView(activeView);
+      $("schoolRows").innerHTML = list.map(school => `<tr>
+        <td><div class="school">${escapeHtml(school.school)}</div><div class="sub">${escapeHtml(school.contact || "No contact person")}</div></td>
+        <td>${escapeHtml(school.location || "—")}</td>
+        <td>${escapeHtml(school.email || "")}<div class="sub">${escapeHtml(school.phone || "")}</div></td>
+        <td>${escapeHtml(school.leadGenerator || "—")}</td><td>${escapeHtml(school.responsible || "—")}</td>
+        <td>${escapeHtml(school.date || "—")}</td>
+        <td><span class="pill ${statusClass(school.status)}">${escapeHtml(school.status || "Pending")}</span></td>
+        <td><div class="row-actions">
+          <button class="light" type="button" data-school-action="edit" data-school-id="${escapeHtml(school.id)}">Edit</button>
+          <button class="danger" type="button" data-school-action="suspend" data-school-id="${escapeHtml(school.id)}">Suspend</button>
+          ${canConvertLeads ? `<button class="primary" type="button" data-school-action="convert" data-school-id="${escapeHtml(school.id)}" ${school.pipelineRecordId ? "disabled" : ""}>${school.pipelineRecordId ? "In pipeline" : "Convert to Pipeline"}</button>` : ""}
+        </div></td>
+      </tr>`).join("");
+    }
+    async function subscribeToSchools(user) {
+      activeUser = user;
+      db = firebaseSdk.getFirestore(firebaseSdk.getApp());
+      const profile = await firebaseSdk.getDoc(firebaseSdk.doc(db, "users", user.uid));
+      const profileData = profile.exists() ? profile.data() : {};
+      const savedName = profileData.displayName || profileData.username || user.displayName;
+      activeDisplayName = savedName && savedName !== user.email ? savedName : "User";
+      const role = profileData.role === "user" ? "sales" : profileData.role;
+      canConvertLeads = ["admin", "sales"].includes(role);
+      $("dashboardLink").hidden = profileData.role === "hr";
+      $("authLoading").hidden = true;
+      $("appContent").hidden = false;
+      $("userIdentity").textContent = activeDisplayName;
+      $("welcomeGreeting").textContent = `Good day, ${activeDisplayName}`;
+      render();
+      if (unsubscribeSchools) unsubscribeSchools();
+      try {
+        const sharedSnapshot = await firebaseSdk.getDocs(getCloudCollection());
+        const remoteSchools = sharedSnapshot.docs.map(record => normalizeSchool({ ...record.data(), id: record.id }));
+        const remoteIds = new Set(remoteSchools.map(school => school.id));
+        const sharedMigrations = sharedSnapshot.docs.flatMap(record => {
+          const data = record.data();
+          return !data.leadGenerator && LEAD_GENERATORS.has(data.responsible)
+            ? [normalizeSchool({ ...data, id: record.id })]
+            : [];
+        });
+        let legacySchools = [];
+        try {
+          const legacyCollection = firebaseSdk.collection(db, "users", user.uid, "schools");
+          const legacySnapshot = await firebaseSdk.getDocs(legacyCollection);
+          legacySchools = legacySnapshot.docs.map(record => normalizeSchool({ ...record.data(), id: record.id }));
+        } catch (error) {
+          console.error("Could not read this user's previous school records:", error);
+          setSyncStatus("Some previous entries could not be moved to the shared list.", true);
+        }
+        const legacyOnly = legacySchools.filter(school => !remoteIds.has(school.id));
+        const knownIds = new Set([...remoteIds, ...legacyOnly.map(school => school.id)]);
+        const localOnly = schools.filter(school => !knownIds.has(school.id));
+        schools = [...remoteSchools, ...legacyOnly, ...localOnly];
+        saveLocalSchools();
+        render();
+        const recordsToSync = new Map();
+        [...sharedMigrations, ...legacyOnly, ...localOnly].forEach(school => recordsToSync.set(school.id, school));
+        try {
+          await syncSchoolsToCloud([...recordsToSync.values()]);
+        } catch (error) {
+          console.error("Could not migrate records to the shared list:", error);
+          setSyncStatus("Some entries could not be moved to the shared list.", true);
+        }
+        unsubscribeSchools = firebaseSdk.onSnapshot(getCloudCollection(), snapshot => {
+          schools = snapshot.docs.map(record => normalizeSchool({ ...record.data(), id: record.id }));
+          saveLocalSchools();
+          render();
+          setSyncStatus("");
+        }, error => {
+          console.error("Could not receive shared school updates:", error);
+          setSyncStatus("Live updates are unavailable. Changes may not reach other users.", true);
+        });
+      } catch (error) {
+        console.error("Could not load shared school records:", error);
+        setSyncStatus("Unable to load the shared list. Check your connection and permissions.", true);
+      }
+    }
+    async function initializeTracker() {
+      try {
+        const [appSdk, authSdk, firestoreSdk] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js")
+        ]);
+        firebaseSdk = { ...appSdk, ...authSdk, ...firestoreSdk };
+        const app = firebaseSdk.getApps().length ? firebaseSdk.getApp() : firebaseSdk.initializeApp(FIREBASE_CONFIG);
+        auth = firebaseSdk.getAuth(app);
+        firebaseSdk.onAuthStateChanged(auth, user => {
+          if (!user) {
+            window.location.replace("login.html");
+            return;
+          }
+          subscribeToSchools(user);
+        }, error => {
+          console.error("Could not verify sign-in:", error);
+          $("authLoading").textContent = "Unable to verify sign-in. Please refresh the page.";
+        });
+      } catch (error) {
+        console.error("Could not initialize the school tracker:", error);
+        $("authLoading").textContent = "Unable to connect to the school tracker. Please refresh the page.";
+      }
+    }
+    function openModal() {
+      $("schoolModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+    function closeModal() {
+      $("schoolModal").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    function resetForm() {
+      editingId = null;
+      if (legacyResponsibleOption) {
+        legacyResponsibleOption.remove();
+        legacyResponsibleOption = null;
+      }
+      $("schoolForm").reset();
+      $("formHeading").textContent = "Add School Contact";
+      $("saveButton").textContent = "Save School";
+      $("formStatus").textContent = "";
+    }
+    function editSchool(id) {
+      const school = schools.find(item => item.id === id);
+      if (!school) return;
+      editingId = id;
+      if (school.responsible && !Array.from($("responsible").options).some(option => option.value === school.responsible)) {
+        legacyResponsibleOption = new Option(school.responsible, school.responsible);
+        $("responsible").add(legacyResponsibleOption);
+      }
+      fields.forEach(field => $(field).value = school[field] || "");
+      $("formHeading").textContent = "Edit School Contact";
+      $("saveButton").textContent = "Update School";
+      openModal();
+      $("school").focus();
+    }
+    async function suspendSchool(id) {
+      const school = schools.find(item => item.id === id);
+      if (!school || !isActiveSchool(school) || !confirm(`Suspend ${school.school}? It will be hidden but retained in Firestore.`)) return;
+      try {
+        await persist({ ...school, suspended: true, recordStatus: "Suspended", suspendedAt: new Date().toISOString() });
+      } catch (error) {
+        alert("Could not suspend this entry. Please try again.");
+      }
+    }
+    async function convertLeadToPipeline(id) {
+      if (!canConvertLeads) return;
+      const school = schools.find(item => item.id === id);
+      if (!school || !isActiveSchool(school) || school.pipelineRecordId) return;
+      const pipelineId = `lead-${school.id}`;
+      const convertedAt = new Date().toISOString();
+      const pipelineRecord = {
+        id: pipelineId,
+        company: school.school,
+        salesPerson: school.responsible || school.leadGenerator || activeDisplayName,
+        status: "Under Negotiation",
+        days: 30,
+        salesAmount: 0,
+        salesDate: currentDateKey(),
+        targetClose: "",
+        ownerUid: activeUser.uid,
+        ownerName: activeDisplayName,
+        recordStatus: "Active",
+        suspended: false,
+        sourceSchoolId: school.id,
+        leadDetails: {
+          contact: school.contact || "",
+          email: school.email || "",
+          phone: school.phone || "",
+          location: school.location || "",
+          leadGenerator: school.leadGenerator || "",
+          responsible: school.responsible || "",
+          notes: school.notes || ""
+        },
+        createdAt: convertedAt
+      };
+      try {
+        await firebaseSdk.setDoc(firebaseSdk.doc(db, "salesRecords", pipelineId), pipelineRecord);
+        await persist({ ...school, pipelineRecordId: pipelineId, pipelineConvertedAt: convertedAt });
+      } catch (error) {
+        console.error("Could not convert school lead to pipeline:", error);
+        alert(`Could not convert this lead to the sales pipeline: ${error.message}`);
+      }
+    }
+    $("openModal").addEventListener("click", () => { resetForm(); openModal(); });
+    $("logoutButton").addEventListener("click", async () => {
+      try {
+        if (unsubscribeSchools) unsubscribeSchools();
+        await firebaseSdk.signOut(auth);
+      } catch (error) {
+        console.error("Could not sign out:", error);
+        setSyncStatus("Could not sign out. Please try again.", true);
+      }
+    });
+    $("closeModal").addEventListener("click", closeModal);
+    $("cancelModal").addEventListener("click", closeModal);
+    $("schoolModal").addEventListener("click", event => { if (event.target === $("schoolModal")) closeModal(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") closeModal(); });
+    $("schoolForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const values = Object.fromEntries(fields.map(field => [field, $(field).value.trim()]));
+      const existing = editingId && schools.find(school => school.id === editingId);
+      const school = existing
+        ? { ...existing, ...values }
+        : { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), ...values, createdAt: new Date().toISOString(), suspended: false, recordStatus: "Active" };
+      $("saveButton").disabled = true;
+      $("formStatus").textContent = "Saving…";
+      try {
+        await persist(school);
+        resetForm();
+        closeModal();
+      } catch (error) {
+        $("formStatus").textContent = `Could not save this entry: ${error.message}`;
+      } finally {
+        $("saveButton").disabled = false;
+      }
+    });
+    $("clearButton").addEventListener("click", resetForm);
+    $("listViewButton").addEventListener("click", () => setActiveView("list"));
+    $("kanbanViewButton").addEventListener("click", () => setActiveView("kanban"));
+    $("search").addEventListener("input", render);
+    $("filterStatus").addEventListener("change", render);
+    async function handleSchoolAction(event) {
+      const button = event.target.closest("[data-school-action]");
+      if (!button) return;
+      if (button.dataset.schoolAction === "edit") editSchool(button.dataset.schoolId);
+      if (button.dataset.schoolAction === "suspend") await suspendSchool(button.dataset.schoolId);
+      if (button.dataset.schoolAction === "convert") await convertLeadToPipeline(button.dataset.schoolId);
+    }
+    $("schoolRows").addEventListener("click", handleSchoolAction);
+    $("kanbanBoard").addEventListener("click", handleSchoolAction);
+    $("kanbanBoard").addEventListener("dragstart", event => {
+      const card = event.target.closest(".kanban-card");
+      if (!card) return;
+      event.dataTransfer.setData("text/plain", card.dataset.schoolId);
+      event.dataTransfer.effectAllowed = "move";
+    });
+    $("kanbanBoard").addEventListener("dragover", event => {
+      const column = event.target.closest(".kanban-column");
+      if (column) {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        column.classList.add("drag-over");
+      }
+    });
+    $("kanbanBoard").addEventListener("dragleave", event => {
+      const column = event.target.closest(".kanban-column");
+      if (column && !column.contains(event.relatedTarget)) column.classList.remove("drag-over");
+    });
+    $("kanbanBoard").addEventListener("drop", async event => {
+      const column = event.target.closest(".kanban-column");
+      if (!column) return;
+      event.preventDefault();
+      const school = schools.find(item => item.id === event.dataTransfer.getData("text/plain"));
+      if (!school || school.suspended || school.status === column.dataset.status) return;
+      try {
+        await persist({ ...school, status: column.dataset.status });
+      } catch (error) {
+        console.error("Could not move lead to another status:", error);
+      }
+    });
+    function csvCell(value) { return `"${String(value ?? "").replace(/"/g, '""')}"`; }
+    function downloadBlob(content, name, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+    $("csvButton").addEventListener("click", () => {
+      const headers = ["School Name", "Contact Person", "Location", "Email", "Contact Number", "Status", "Last Contact Date", "Lead Generator", "Responsible Person", "Additional Information"];
+      const rows = visibleSchools().map(school => [school.school, school.contact, school.location, school.email, school.phone, school.status, school.date, school.leadGenerator, school.responsible, school.notes]);
+      const csv = "\uFEFF" + [headers, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
+      downloadBlob(csv, "school-outreach-contacts.csv", "text/csv;charset=utf-8;");
+    });
+    $("pdfButton").addEventListener("click", () => {
+      const list = visibleSchools();
+      if (!list.length) { alert("There are no school records to export."); return; }
+      if (!window.jspdf) { alert("The PDF library could not load. Use Print and choose Save as PDF."); window.print(); return; }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const left = 14, width = 182;
+      let y = 17;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.text("School Outreach Tracker", left, y); y += 8;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text(`Exported: ${new Date().toLocaleString()}`, left, y); y += 8;
+      list.forEach(school => {
+        const lines = [
+          `School: ${school.school || ""}`,
+          `Contact: ${school.contact || "—"} | Email: ${school.email || "—"} | Number: ${school.phone || "—"}`,
+          `Location: ${school.location || "—"}`,
+          `Status: ${school.status || "—"} | Last Contact: ${school.date || "—"}`,
+          `Lead Generator: ${school.leadGenerator || "—"}`,
+          `Responsible Person: ${school.responsible || "—"}`,
+          `Additional Information: ${school.notes || "—"}`
+        ];
+        const wrapped = lines.flatMap((line, index) => doc.splitTextToSize(line, width).map(text => ({ text, bold: index === 0 })));
+        const blockHeight = wrapped.length * 4.5 + 5;
+        if (y + blockHeight > 280) { doc.addPage(); y = 17; }
+        wrapped.forEach(line => {
+          doc.setFont("helvetica", line.bold ? "bold" : "normal");
+          doc.setFontSize(9);
+          doc.text(line.text, left, y);
+          y += 4.5;
+        });
+        y += 5; doc.setDrawColor(220); doc.line(left, y - 2, left + width, y - 2);
+      });
+      doc.save("school-outreach-contacts.pdf");
+    });
+
+    initializeTracker();
+  </script>
+</body>
+
+</html>
