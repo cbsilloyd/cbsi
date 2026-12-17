@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>School Outreach Tracker · CBSI</title>
+  <title>Lead Outreach Tracker · CBSI</title>
   <style>
     :root {
       --navy: #202447;
@@ -43,6 +43,7 @@
     .light { background: #eef0f6; color: var(--navy) }
     .danger { background: #fff0ed; color: #b93820 }
     button:hover { filter: brightness(.97) }
+    button:disabled { cursor: default; opacity: .7 }
     .view-toggle { padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: #f5f7fc }
     .view-toggle button { background: transparent; color: #62697d; padding: 6px 10px }
     .view-toggle button[aria-pressed="true"] { background: var(--navy); color: #fff }
@@ -109,10 +110,10 @@
 <body>
   <header>
     <img src="img/cbsilogow.png" alt="Clasen Business Solutions">
-    <h1>School Outreach Tracker</h1>
-    <p>Manage school contacts, outreach notes, and follow-up statuses.</p>
+    <h1>Lead Outreach Tracker</h1>
+    <p>Manage leads, organizations, contacts, and follow-up statuses.</p>
   </header>
-  <p id="authLoading" class="empty" role="status">Loading school tracker…</p>
+  <p id="authLoading" class="empty" role="status">Loading lead tracker…</p>
   <main id="appContent" hidden>
     <div class="account-toolbar">
       <div class="account-identity">
@@ -124,14 +125,14 @@
       <button class="light" type="button" id="logoutButton">Sign out</button>
     </div>
     <section class="stats" aria-label="Outreach summary">
-      <div class="stat"><span>Total Schools</span><strong id="totalCount">0</strong></div>
+      <div class="stat"><span>Total Leads</span><strong id="totalCount">0</strong></div>
       <div class="stat"><span>Pending</span><strong id="pendingCount">0</strong></div>
       <div class="stat"><span>Emails Sent</span><strong id="sentCount">0</strong></div>
       <div class="stat"><span>Responded</span><strong id="respondedCount">0</strong></div>
     </section>
     <div class="add-toolbar toolbar">
-      <h2>School Contacts</h2>
-      <button class="primary" type="button" id="openModal">＋ Add School</button>
+      <h2>Leads</h2>
+      <button class="primary" type="button" id="openModal">＋ Add Lead</button>
     </div>
     <section class="panel">
       <div class="toolbar">
@@ -140,7 +141,7 @@
           <button id="kanbanViewButton" type="button" aria-pressed="false">Kanban view</button>
         </div>
         <div class="filters">
-          <input id="search" type="search" placeholder="Search school, contact, email, lead generator, responsible person...">
+          <input id="search" type="search" placeholder="Search lead, organization, contact, email, or responsible person...">
           <select id="filterStatus">
             <option value="">All statuses</option>
             <option>Pending</option><option>Email Sent</option><option>Follow-up Needed</option>
@@ -153,12 +154,12 @@
         <button class="secondary" type="button" id="pdfButton">Export PDF</button>
       </div>
       <p class="footer-note">Swipe left or right across the table to view all columns.</p>
-      <div class="table-wrap school-table-scroll" id="listView" role="region" aria-label="School contacts table; swipe horizontally to view more columns" tabindex="0">
+      <div class="table-wrap school-table-scroll" id="listView" role="region" aria-label="Lead records table; swipe horizontally to view more columns" tabindex="0">
         <table>
-          <thead><tr><th>School / Contact</th><th>Location</th><th>Email / Number</th><th>Lead Generator</th><th>Responsible Person</th><th>Last Contact</th><th>Status</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Lead / Organization</th><th>Location</th><th>Email / Number</th><th>Lead Generator</th><th>Responsible Person</th><th>Last Contact</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody id="schoolRows"></tbody>
         </table>
-        <div class="empty" id="emptyState">No school contacts yet. Add your first school.</div>
+        <div class="empty" id="emptyState">No leads yet. Add your first lead.</div>
       </div>
       <div id="kanbanView" hidden>
         <div class="kanban-board" id="kanbanBoard"></div>
@@ -168,22 +169,22 @@
     </section>
     <div class="modal-backdrop" id="schoolModal" role="dialog" aria-modal="true" aria-labelledby="formHeading">
       <section class="modal">
-        <div class="modal-head"><h2 id="formHeading">Add School Contact</h2><button class="light" type="button" id="closeModal">Close</button></div>
+        <div class="modal-head"><h2 id="formHeading">Add Lead</h2><button class="light" type="button" id="closeModal">Close</button></div>
         <form id="schoolForm">
           <div class="form-grid">
-            <div class="field"><label for="school">School Name *</label><input id="school" required placeholder="e.g. University of Example"></div>
+            <div class="field"><label for="school">Lead / Organization Name *</label><input id="school" required placeholder="e.g. Acme Company or Example University"></div>
             <div class="field"><label for="contact">Contact Person</label><input id="contact" placeholder="Full name / position"></div>
-            <div class="field"><label for="email">Email Address</label><input id="email" type="email" placeholder="name@school.edu.ph"></div>
+            <div class="field"><label for="email">Email Address</label><input id="email" type="email" placeholder="name@example.com"></div>
             <div class="field"><label for="phone">Contact Number</label><input id="phone" type="tel" placeholder="+63 9XX XXX XXXX"></div>
             <div class="field"><label for="location">Location</label><select id="location"><option value="">Select location</option><option>Luzon</option><option>Visayas</option><option>Mindanao</option></select></div>
             <div class="field"><label for="status">Outreach Status</label><select id="status"><option>Pending</option><option>Email Sent</option><option>Follow-up Needed</option><option>Responded</option><option>Meeting Scheduled</option><option>Not Interested</option><option>Completed</option></select></div>
             <div class="field"><label for="date">Last Contact Date</label><input id="date" type="date"></div>
             <div class="field"><label for="leadGenerator">Lead Generator</label><select id="leadGenerator"><option value="">Select lead generator</option><option>Mc Zelery Clasen</option><option>Celestina Abanilla</option></select></div>
             <div class="field"><label for="responsible">Responsible Person</label><select id="responsible"><option value="">Select responsible person</option><option>John Lloyd Berdin</option><option>Maryneth Sumalinog</option><option>Cleofel Maranon</option></select></div>
-            <div class="field full"><label for="notes">Additional Information / Notes</label><textarea id="notes" placeholder="School background, requirements, conversation notes, next steps, and follow-up details."></textarea></div>
+            <div class="field full"><label for="notes">Additional Information / Notes</label><textarea id="notes" placeholder="Organization background, requirements, conversation notes, next steps, and follow-up details."></textarea></div>
           </div>
           <div class="actions" style="margin-top:16px">
-            <button class="primary" type="submit" id="saveButton">Save School</button>
+            <button class="primary" type="submit" id="saveButton">Save Lead</button>
             <button class="light" type="button" id="clearButton">Clear Form</button>
             <button class="light" type="button" id="cancelModal">Cancel</button>
           </div>
@@ -211,7 +212,7 @@
     let schools = loadSchools();
     let editingId = null, activeView = "list", legacyResponsibleOption = null;
     let db, auth, activeUser, firebaseSdk, unsubscribeSchools;
-    let activeDisplayName = "User", canConvertLeads = false;
+    let activeDisplayName = "User", canConvertLeads = false, canSuspendLeads = false;
 
     function normalizeSchool(school) {
       if (!school.leadGenerator && LEAD_GENERATORS.has(school.responsible)) {
@@ -258,7 +259,7 @@
         await firebaseSdk.setDoc(firebaseSdk.doc(getCloudCollection(), school.id), school);
         setSyncStatus("");
       } catch (error) {
-        console.error("Could not save shared school changes:", error);
+        console.error("Could not save shared lead changes:", error);
         schools = previous ? schools.map(item => item.id === school.id ? previous : item) : schools.filter(item => item.id !== school.id);
         saveLocalSchools();
         render();
@@ -307,7 +308,7 @@
             </div>
             <div class="kanban-card-actions">
               <button class="light" type="button" data-school-action="edit" data-school-id="${escapeHtml(school.id)}">Edit</button>
-              <button class="danger" type="button" data-school-action="suspend" data-school-id="${escapeHtml(school.id)}">Suspend</button>
+              ${canSuspendLeads ? `<button class="danger" type="button" data-school-action="suspend" data-school-id="${escapeHtml(school.id)}">Suspend</button>` : ""}
               ${canConvertLeads ? `<button class="primary" type="button" data-school-action="convert" data-school-id="${escapeHtml(school.id)}" ${school.pipelineRecordId ? "disabled" : ""}>${school.pipelineRecordId ? "In pipeline" : "Convert to Pipeline"}</button>` : ""}
             </div>
           </article>`).join("")}</div></section>`;
@@ -340,7 +341,7 @@
         <td><span class="pill ${statusClass(school.status)}">${escapeHtml(school.status || "Pending")}</span></td>
         <td><div class="row-actions">
           <button class="light" type="button" data-school-action="edit" data-school-id="${escapeHtml(school.id)}">Edit</button>
-          <button class="danger" type="button" data-school-action="suspend" data-school-id="${escapeHtml(school.id)}">Suspend</button>
+          ${canSuspendLeads ? `<button class="danger" type="button" data-school-action="suspend" data-school-id="${escapeHtml(school.id)}">Suspend</button>` : ""}
           ${canConvertLeads ? `<button class="primary" type="button" data-school-action="convert" data-school-id="${escapeHtml(school.id)}" ${school.pipelineRecordId ? "disabled" : ""}>${school.pipelineRecordId ? "In pipeline" : "Convert to Pipeline"}</button>` : ""}
         </div></td>
       </tr>`).join("");
@@ -354,6 +355,7 @@
       activeDisplayName = savedName && savedName !== user.email ? savedName : "User";
       const role = profileData.role === "user" ? "sales" : profileData.role;
       canConvertLeads = ["admin", "sales"].includes(role);
+      canSuspendLeads = ["admin", "sales"].includes(role);
       $("dashboardLink").hidden = profileData.role === "hr";
       $("authLoading").hidden = true;
       $("appContent").hidden = false;
@@ -377,7 +379,7 @@
           const legacySnapshot = await firebaseSdk.getDocs(legacyCollection);
           legacySchools = legacySnapshot.docs.map(record => normalizeSchool({ ...record.data(), id: record.id }));
         } catch (error) {
-          console.error("Could not read this user's previous school records:", error);
+          console.error("Could not read this user's previous lead records:", error);
           setSyncStatus("Some previous entries could not be moved to the shared list.", true);
         }
         const legacyOnly = legacySchools.filter(school => !remoteIds.has(school.id));
@@ -400,11 +402,11 @@
           render();
           setSyncStatus("");
         }, error => {
-          console.error("Could not receive shared school updates:", error);
+          console.error("Could not receive shared lead updates:", error);
           setSyncStatus("Live updates are unavailable. Changes may not reach other users.", true);
         });
       } catch (error) {
-        console.error("Could not load shared school records:", error);
+        console.error("Could not load shared lead records:", error);
         setSyncStatus("Unable to load the shared list. Check your connection and permissions.", true);
       }
     }
@@ -429,8 +431,8 @@
           $("authLoading").textContent = "Unable to verify sign-in. Please refresh the page.";
         });
       } catch (error) {
-        console.error("Could not initialize the school tracker:", error);
-        $("authLoading").textContent = "Unable to connect to the school tracker. Please refresh the page.";
+        console.error("Could not initialize the lead tracker:", error);
+        $("authLoading").textContent = "Unable to connect to the lead tracker. Please refresh the page.";
       }
     }
     function openModal() {
@@ -448,8 +450,8 @@
         legacyResponsibleOption = null;
       }
       $("schoolForm").reset();
-      $("formHeading").textContent = "Add School Contact";
-      $("saveButton").textContent = "Save School";
+      $("formHeading").textContent = "Add Lead";
+      $("saveButton").textContent = "Save Lead";
       $("formStatus").textContent = "";
     }
     function editSchool(id) {
@@ -461,12 +463,13 @@
         $("responsible").add(legacyResponsibleOption);
       }
       fields.forEach(field => $(field).value = school[field] || "");
-      $("formHeading").textContent = "Edit School Contact";
-      $("saveButton").textContent = "Update School";
+      $("formHeading").textContent = "Edit Lead";
+      $("saveButton").textContent = "Update Lead";
       openModal();
       $("school").focus();
     }
     async function suspendSchool(id) {
+      if (!canSuspendLeads) return;
       const school = schools.find(item => item.id === id);
       if (!school || !isActiveSchool(school) || !confirm(`Suspend ${school.school}? It will be hidden but retained in Firestore.`)) return;
       try {
@@ -510,7 +513,7 @@
         await firebaseSdk.setDoc(firebaseSdk.doc(db, "salesRecords", pipelineId), pipelineRecord);
         await persist({ ...school, pipelineRecordId: pipelineId, pipelineConvertedAt: convertedAt });
       } catch (error) {
-        console.error("Could not convert school lead to pipeline:", error);
+        console.error("Could not convert lead to pipeline:", error);
         alert(`Could not convert this lead to the sales pipeline: ${error.message}`);
       }
     }
@@ -556,7 +559,7 @@
       const button = event.target.closest("[data-school-action]");
       if (!button) return;
       if (button.dataset.schoolAction === "edit") editSchool(button.dataset.schoolId);
-      if (button.dataset.schoolAction === "suspend") await suspendSchool(button.dataset.schoolId);
+      if (button.dataset.schoolAction === "suspend" && canSuspendLeads) await suspendSchool(button.dataset.schoolId);
       if (button.dataset.schoolAction === "convert") await convertLeadToPipeline(button.dataset.schoolId);
     }
     $("schoolRows").addEventListener("click", handleSchoolAction);
@@ -602,24 +605,24 @@
       URL.revokeObjectURL(url);
     }
     $("csvButton").addEventListener("click", () => {
-      const headers = ["School Name", "Contact Person", "Location", "Email", "Contact Number", "Status", "Last Contact Date", "Lead Generator", "Responsible Person", "Additional Information"];
+      const headers = ["Lead / Organization", "Contact Person", "Location", "Email", "Contact Number", "Status", "Last Contact Date", "Lead Generator", "Responsible Person", "Additional Information"];
       const rows = visibleSchools().map(school => [school.school, school.contact, school.location, school.email, school.phone, school.status, school.date, school.leadGenerator, school.responsible, school.notes]);
       const csv = "\uFEFF" + [headers, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
-      downloadBlob(csv, "school-outreach-contacts.csv", "text/csv;charset=utf-8;");
+      downloadBlob(csv, "lead-outreach-records.csv", "text/csv;charset=utf-8;");
     });
     $("pdfButton").addEventListener("click", () => {
       const list = visibleSchools();
-      if (!list.length) { alert("There are no school records to export."); return; }
+      if (!list.length) { alert("There are no lead records to export."); return; }
       if (!window.jspdf) { alert("The PDF library could not load. Use Print and choose Save as PDF."); window.print(); return; }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ unit: "mm", format: "a4" });
       const left = 14, width = 182;
       let y = 17;
-      doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.text("School Outreach Tracker", left, y); y += 8;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.text("Lead Outreach Tracker", left, y); y += 8;
       doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text(`Exported: ${new Date().toLocaleString()}`, left, y); y += 8;
       list.forEach(school => {
         const lines = [
-          `School: ${school.school || ""}`,
+          `Lead / Organization: ${school.school || ""}`,
           `Contact: ${school.contact || "—"} | Email: ${school.email || "—"} | Number: ${school.phone || "—"}`,
           `Location: ${school.location || "—"}`,
           `Status: ${school.status || "—"} | Last Contact: ${school.date || "—"}`,
@@ -638,7 +641,7 @@
         });
         y += 5; doc.setDrawColor(220); doc.line(left, y - 2, left + width, y - 2);
       });
-      doc.save("school-outreach-contacts.pdf");
+      doc.save("lead-outreach-records.pdf");
     });
 
     initializeTracker();
