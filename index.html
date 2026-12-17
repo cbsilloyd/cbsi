@@ -999,7 +999,7 @@
 
     <div class="eyebrow">Clasen Business Solutions Inc.</div>
     <h1>CBSI Sales Website</h1>
-    <p>Manage your sales pipeline, itineraries, monthly results, and school outreach.</p>
+    <p>Manage your sales pipeline, itineraries, monthly results, and lead outreach.</p>
   </header>
   <p id="authLoading" class="auth-loading" role="status">Loading tracker…</p>
   <main id="appContent" hidden>
@@ -1017,7 +1017,7 @@
         onclick="document.getElementById('salesDashboard').scrollIntoView({behavior:'smooth'})">Sales Dashboard</button>
       <button class="light" type="button"
         onclick="document.getElementById('reportsPanel').scrollIntoView({behavior:'smooth'})">Generate Reports</button>
-      <a class="secondary" href="school-tracker.html">School Outreach Tracker</a>
+      <a class="secondary" href="school-tracker.html">Lead Outreach Tracker</a>
       <a class="primary dashboard-link admin-only" id="registerUserButton" href="register-user.html" hidden>Register
         User</a>
     </nav>
@@ -1200,31 +1200,31 @@
     </section>
 
     <section class="stats" aria-label="Outreach summary" hidden>
-      <div class="stat"><span>Total Schools</span><strong id="totalCount">0</strong></div>
+      <div class="stat"><span>Total Leads</span><strong id="totalCount">0</strong></div>
       <div class="stat"><span>Pending</span><strong id="pendingCount">0</strong></div>
       <div class="stat"><span>Emails Sent</span><strong id="sentCount">0</strong></div>
       <div class="stat"><span>Responded</span><strong id="respondedCount">0</strong></div>
     </section>
 
     <div class="add-toolbar" id="schoolOutreach" hidden>
-      <h2 style="margin-right:auto">School Outreach Tracker</h2>
-      <button class="primary" type="button" id="openModal"><strong>＋</strong> Add School</button>
+      <h2 style="margin-right:auto">Lead Outreach Tracker</h2>
+      <button class="primary" type="button" id="openModal"><strong>＋</strong> Add Lead</button>
     </div>
 
     <div class="modal-backdrop" id="schoolModal" role="dialog" aria-modal="true" aria-labelledby="formHeading" hidden>
       <section class="modal">
         <div class="modal-head">
-          <h2 id="formHeading">Add School Contact</h2>
+          <h2 id="formHeading">Add Lead</h2>
           <button class="modal-close" type="button" id="closeModal" aria-label="Close">×</button>
         </div>
         <form id="schoolForm">
           <div class="form-grid">
-            <div class="field"><label for="school">School Name *</label><input id="school" required
-                placeholder="e.g. University of Example"></div>
+            <div class="field"><label for="school">Lead / Organization Name *</label><input id="school" required
+                placeholder="e.g. Acme Company or Example University"></div>
             <div class="field"><label for="contact">Contact Person</label><input id="contact"
                 placeholder="Full name / position"></div>
             <div class="field"><label for="email">Email Address</label><input id="email" type="email"
-                placeholder="name@school.edu.ph"></div>
+                placeholder="name@example.com"></div>
             <div class="field"><label for="phone">Contact Number</label><input id="phone" type="tel"
                 placeholder="+63 9XX XXX XXXX"></div>
             <div class="field"><label for="location">Location</label>
@@ -1264,11 +1264,11 @@
             </div>
             <div class="field full"><label for="notes">Additional Information / Notes</label>
               <textarea id="notes"
-                placeholder="Paste or type long information here: school background, requirements, conversation notes, next steps, follow-up details, etc."></textarea>
+                placeholder="Paste or type long information here: organization background, requirements, conversation notes, next steps, follow-up details, etc."></textarea>
             </div>
           </div>
           <div class="actions">
-            <button class="primary" type="submit" id="saveButton">Save School</button>
+            <button class="primary" type="submit" id="saveButton">Save Lead</button>
             <button class="light" type="button" id="clearButton">Clear Form</button>
             <button class="light" type="button" id="cancelModal">Cancel</button>
           </div>
@@ -1279,14 +1279,14 @@
 
     <section class="panel" id="schoolContactPanel" hidden>
       <div class="toolbar">
-        <h2>School Contact List</h2>
+        <h2>Lead List</h2>
         <div class="view-toggle" role="group" aria-label="Choose lead view">
           <button id="listViewButton" type="button" aria-pressed="true">List view</button>
           <button id="kanbanViewButton" type="button" aria-pressed="false">Kanban view</button>
         </div>
         <div class="filters">
           <input id="search" type="search"
-            placeholder="Search school, contact, email, lead generator, responsible person...">
+            placeholder="Search lead, contact, email, lead generator, responsible person...">
           <select id="filterStatus">
             <option value="">All statuses</option>
             <option>Pending</option>
@@ -1307,7 +1307,7 @@
         <table>
           <thead>
             <tr>
-              <th>School / Contact</th>
+              <th>Lead / Organization</th>
               <th>Location</th>
               <th>Email / Number</th>
               <th>Lead Generator</th>
@@ -1319,7 +1319,7 @@
           </thead>
           <tbody id="schoolRows"></tbody>
         </table>
-        <div class="empty" id="emptyState">No school contacts yet. Add your first school using the form above.</div>
+        <div class="empty" id="emptyState">No leads yet. Add your first lead using the form above.</div>
       </div>
       <div class="kanban-view" id="kanbanView" hidden>
         <div class="kanban-board" id="kanbanBoard"></div>
@@ -1390,6 +1390,9 @@
     function canManageRecord(record) {
       return activeProfile.role === "admin" || record.ownerUid === activeUser.uid;
     }
+    function canManageSalesRecord() {
+      return ["admin", "sales", "user"].includes(activeProfile.role);
+    }
     function activeDisplayName() {
       const name = activeProfile.displayName || activeProfile.username || activeUser.displayName;
       return name && name !== activeUser.email ? name : "User";
@@ -1431,7 +1434,7 @@
         <td><span class="pill ${record.status === "Closed Deal" ? "sent" : "pending"}">${escapeHtml(record.status)}</span></td>
         <td>${escapeHtml(record.days)} days</td><td>${formatCurrency(record.salesAmount)}</td>
         <td>${escapeHtml(record.targetClose || "—")}</td>
-        <td>${canManageRecord(record) ? `<div class="row-actions">
+        <td>${canManageSalesRecord() ? `<div class="row-actions">
           <button class="light" type="button" data-edit-sales="${escapeHtml(record.id)}">Edit</button>
           <button class="danger" type="button" data-suspend-sales="${escapeHtml(record.id)}">Suspend</button>
         </div>` : ""}</td>
@@ -1789,8 +1792,8 @@
         legacyResponsibleOption = null;
       }
       $("schoolForm").reset();
-      $("formHeading").textContent = "Add School Contact";
-      $("saveButton").textContent = "Save School";
+      $("formHeading").textContent = "Add Lead";
+      $("saveButton").textContent = "Save Lead";
       $("formStatus").textContent = "";
     }
     $("openModal").addEventListener("click", () => { resetForm(); openModal(); });
@@ -1835,8 +1838,8 @@
         $("responsible").add(legacyResponsibleOption);
       }
       fields.forEach(k => $(k).value = x[k] || "");
-      $("formHeading").textContent = "Edit School Contact";
-      $("saveButton").textContent = "Update School";
+      $("formHeading").textContent = "Edit Lead";
+      $("saveButton").textContent = "Update Lead";
       openModal();
       $("school").focus();
     };
@@ -1905,23 +1908,23 @@
     });
     function csvCell(v) { return '"' + String(v ?? "").replace(/"/g, '""') + '"' }
     $("csvButton").addEventListener("click", () => {
-      const headers = ["School Name", "Contact Person", "Location", "Email", "Contact Number", "Status", "Last Contact Date", "Lead Generator", "Responsible Person", "Additional Information"];
+      const headers = ["Lead / Organization", "Contact Person", "Location", "Email", "Contact Number", "Status", "Last Contact Date", "Lead Generator", "Responsible Person", "Additional Information"];
       const rows = visibleSchools().map(x => [x.school, x.contact, x.location, x.email, x.phone, x.suspended ? "Suspended" : x.status, x.date, x.leadGenerator, x.responsible, x.notes]);
       const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(csvCell).join(",")).join("\r\n");
-      downloadBlob(csv, "school-outreach-contacts.csv", "text/csv;charset=utf-8;");
+      downloadBlob(csv, "lead-outreach-records.csv", "text/csv;charset=utf-8;");
     });
     function downloadBlob(content, name, type) { const blob = new Blob([content], { type }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url) }
     $("pdfButton").addEventListener("click", () => {
       const list = visibleSchools();
-      if (!list.length) { alert("There are no school records to export."); return }
+      if (!list.length) { alert("There are no lead records to export."); return }
       if (!window.jspdf) { alert("The PDF library could not load. Use your browser's Print option and choose Save as PDF."); window.print(); return }
       const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: "mm", format: "a4" });
       const left = 14, width = 182; let y = 17;
-      doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.text("School Outreach Tracker", left, y); y += 8;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.text("Lead Outreach Tracker", left, y); y += 8;
       doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text("Exported: " + new Date().toLocaleString(), left, y); y += 8;
       list.forEach((x, i) => {
         const lines = [
-          `School: ${x.school || ""}`,
+          `Lead / Organization: ${x.school || ""}`,
           `Contact: ${x.contact || "—"} | Email: ${x.email || "—"} | Number: ${x.phone || "—"}`,
           `Location: ${x.location || "—"}`,
           `Status: ${x.suspended ? "Suspended" : x.status || "—"} | Last Contact: ${x.date || "—"}`,
@@ -1935,7 +1938,7 @@
         wrapped.forEach(line => { doc.setFont("helvetica", line.bold ? "bold" : "normal"); doc.setFontSize(9); doc.text(line.text, left, y); y += 4.5 });
         y += 5; doc.setDrawColor(220); doc.line(left, y - 2, left + width, y - 2);
       });
-      doc.save("school-outreach-contacts.pdf");
+      doc.save("lead-outreach-records.pdf");
     });
 
     $("addSalesRecordButton").addEventListener("click", () => {
@@ -1985,7 +1988,7 @@
       const editButton = event.target.closest("[data-edit-sales]");
       if (editButton) {
         const record = visibleSalesRecords().find(item => item.id === editButton.dataset.editSales);
-        if (!record || !canManageRecord(record)) return;
+        if (!record || !canManageSalesRecord()) return;
         editingSalesId = record.id;
         $("salesCompany").value = record.company || "";
         $("salesPerson").value = record.salesPerson || "";
@@ -2003,7 +2006,7 @@
       const button = event.target.closest("[data-suspend-sales]");
       if (!button) return;
       const record = visibleSalesRecords().find(item => item.id === button.dataset.suspendSales);
-      if (!record || !canManageRecord(record) || !confirm(`Suspend ${record.company}? It will be hidden but retained in Firestore.`)) return;
+      if (!record || !canManageSalesRecord() || !confirm(`Suspend ${record.company}? It will be hidden but retained in Firestore.`)) return;
       try {
         await saveCloudRecord("salesRecords", {
           ...record,
