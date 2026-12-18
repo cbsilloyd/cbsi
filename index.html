@@ -287,6 +287,125 @@
       box-shadow: 0 4px 16px #20244708
     }
 
+    .pipeline-table {
+      min-width: 2145px;
+      table-layout: fixed
+    }
+
+    .pipeline-table td {
+      overflow-wrap: anywhere
+    }
+
+    .pipeline-table td:nth-child(5),
+    .pipeline-table td:nth-child(6),
+    .pipeline-table td:nth-child(7),
+    .pipeline-table td:nth-child(8),
+    .pipeline-table td:nth-child(11),
+    .pipeline-table td:nth-child(13) {
+      white-space: nowrap
+    }
+
+    .company-autocomplete {
+      position: relative
+    }
+
+    .company-suggestions {
+      position: absolute;
+      z-index: 20;
+      top: calc(100% + 5px);
+      right: 0;
+      left: 0;
+      max-height: 250px;
+      overflow-y: auto;
+      border: 1px solid #dce1ed;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 10px 24px #2024471c
+    }
+
+    .company-suggestions[hidden] {
+      display: none
+    }
+
+    .company-suggestion {
+      display: flex;
+      width: 100%;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 10px 12px;
+      border-radius: 0;
+      background: #fff;
+      color: var(--ink);
+      text-align: left
+    }
+
+    .company-suggestion+.company-suggestion,
+    .company-suggestion-empty {
+      border-top: 1px solid var(--line)
+    }
+
+    .company-suggestion:hover,
+    .company-suggestion:focus {
+      background: #f1f4ff;
+      transform: none
+    }
+
+    .company-suggestion small,
+    .company-suggestion-empty {
+      color: var(--muted);
+      font-size: 11px
+    }
+
+    .company-suggestion-empty {
+      padding: 10px 12px
+    }
+
+    .selection-group {
+      min-width: 0;
+      margin: 0;
+      padding: 12px;
+      border: 1px solid #dce1ed;
+      border-radius: 10px
+    }
+
+    .selection-group legend {
+      padding: 0 6px;
+      color: #4c5266;
+      font-size: 12px;
+      font-weight: 700
+    }
+
+    .selection-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px
+    }
+
+    .selection-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer
+    }
+
+    .selection-option input[type="checkbox"] {
+      flex: 0 0 16px;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      padding: 0;
+      accent-color: var(--orange)
+    }
+
+    .sales-selection-list {
+      overflow-wrap: anywhere;
+      line-height: 1.6
+    }
+
     .kanban-view {
       overflow-x: auto;
       padding-bottom: 4px
@@ -509,6 +628,11 @@
     .pill.pending {
       background: #fff3df;
       color: #946000
+    }
+
+    .pill.lost {
+      background: #fff0ed;
+      color: #b93820
     }
 
     .pill.responded {
@@ -1050,7 +1174,7 @@
             <h3 id="selectedDayHeading"></h3>
             <div id="selectedDayMeetings"></div>
           </section>
-          <p class="footer-note">Select an itinerary location to open directions in Google Maps.</p>
+          <p class="footer-note">Add an online meeting link to open the meeting directly from your itinerary.</p>
         </section>
 
         <section class="panel">
@@ -1069,18 +1193,43 @@
       <section class="panel" style="margin-top:18px">
         <div class="toolbar">
           <h2>Companies &amp; Sales Pipeline</h2>
-          <button class="primary" id="addSalesRecordButton" type="button">Add Company</button>
+          <div class="filters">
+            <input id="salesPipelineSearch" type="search" aria-label="Search sales pipeline"
+              placeholder="Search company, salesperson, status...">
+            <button class="primary" id="addSalesRecordButton" type="button">Add Company</button>
+          </div>
         </div>
         <div class="table-wrap">
-          <table style="min-width:900px">
+          <table class="pipeline-table">
+            <colgroup>
+              <col style="width:190px">
+              <col style="width:125px">
+              <col style="width:155px">
+              <col style="width:150px">
+              <col style="width:85px">
+              <col style="width:145px">
+              <col style="width:145px">
+              <col style="width:145px">
+              <col style="width:220px">
+              <col style="width:260px">
+              <col style="width:140px">
+              <col style="width:235px">
+              <col style="width:150px">
+            </colgroup>
             <thead>
               <tr>
                 <th>Company</th>
+                <th>Client Type</th>
                 <th>Sales Person</th>
                 <th>Deal Status</th>
                 <th>Days</th>
-                <th>Sales Amount</th>
+                <th>Total Sales</th>
+                <th>Prepayments</th>
+                <th>Balance Due</th>
+                <th>Products</th>
+                <th>Services</th>
                 <th>Target Close</th>
+                <th>Lost Deal Reason</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -1096,6 +1245,19 @@
           <span id="itineraryEmpty" class="sub"></span>
         </div>
         <div id="itineraryList"></div>
+        <div class="report-controls" aria-label="Itinerary report options">
+          <div class="field"><label for="itineraryReportPeriod">Itinerary report period</label>
+            <select id="itineraryReportPeriod">
+              <option value="month">Monthly</option>
+              <option value="week">Weekly</option>
+            </select>
+          </div>
+          <div class="field"><label for="itineraryReportDate">Choose date</label>
+            <input id="itineraryReportDate" type="date">
+          </div>
+          <button class="primary" id="generateItineraryReportButton" type="button">Generate Itinerary PDF</button>
+        </div>
+        <p class="footer-note" id="itineraryReportStatus" role="status" aria-live="polite"></p>
       </section>
     </section>
 
@@ -1107,23 +1269,72 @@
         </div>
         <form id="salesForm">
           <div class="form-grid">
-            <div class="field"><label for="salesCompany">Company *</label><input id="salesCompany" required></div>
+            <div class="field"><label for="salesCompany">Company *</label>
+              <div class="company-autocomplete">
+                <input id="salesCompany" autocomplete="off" aria-autocomplete="list"
+                  aria-controls="salesCompanySuggestions" aria-expanded="false" required>
+                <div id="salesCompanySuggestions" class="company-suggestions" role="listbox" hidden></div>
+              </div>
+            </div>
             <div class="field"><label for="salesPerson">Sales person *</label><input id="salesPerson" required></div>
+            <div class="field"><label for="clientType">Client type</label><select id="clientType">
+                <option value="New Client">New Client</option>
+                <option value="Old Client">Old Client</option>
+              </select></div>
             <div class="field"><label for="dealStatus">Deal status</label><select id="dealStatus">
                 <option>Under Negotiation</option>
                 <option>Closed Deal</option>
+                <option>Lost Deal</option>
               </select></div>
             <div class="field"><label for="dealDays">Status age</label><select id="dealDays">
                 <option value="30">30 days</option>
                 <option value="60">60 days</option>
                 <option value="90">90 days</option>
               </select></div>
-            <div class="field"><label for="salesAmount">Sales amount (₱)</label><input id="salesAmount" type="number"
-                min="0" step="0.01" value="0"></div>
+            <div class="field"><label for="salesAmount">Total sales amount (₱)</label><input id="salesAmount"
+                type="number" min="0" step="0.01" value="0"></div>
+            <div class="field"><label for="prepaymentAmount">Prepayments received (₱)</label><input
+                id="prepaymentAmount" type="number" min="0" step="0.01" value="0"></div>
+            <div class="field"><label for="balanceDue">Balance due (₱)</label><input id="balanceDue" type="text"
+                value="₱0" readonly></div>
             <div class="field"><label for="salesDate">Sales date *</label><input id="salesDate" type="date" required>
             </div>
             <div class="field"><label for="targetClose">Target close date</label><input id="targetClose" type="date">
             </div>
+            <div class="field full" id="lostDealReasonWrap" hidden><label for="lostDealReason">Why was the deal lost?
+                *</label>
+              <textarea id="lostDealReason" placeholder="Add the reason this deal was lost"></textarea>
+            </div>
+            <fieldset class="selection-group">
+              <legend>Products</legend>
+              <div class="selection-options">
+                <label class="selection-option"><input type="checkbox" name="salesProducts" value="Sage 50">Sage 50</label>
+                <label class="selection-option"><input type="checkbox" name="salesProducts" value="AccountingSuite">AccountingSuite</label>
+                <label class="selection-option"><input type="checkbox" name="salesProducts" value="Clasen Entry">Clasen Entry</label>
+                <label class="selection-option"><input type="checkbox" name="salesProducts" value="Tagrain POS">Tagrain POS</label>
+                <label class="selection-option"><input type="checkbox" name="salesProducts" value="HansaWorld ERP">HansaWorld ERP</label>
+                <label class="selection-option"><input type="checkbox" name="salesProducts" value="1C ERP">1C ERP</label>
+                <label class="selection-option"><input type="checkbox" name="salesProducts" value="Crystal Report">Crystal Report</label>
+                <label class="selection-option"><input type="checkbox" name="salesProducts" value="Thermal Paper">Thermal Paper</label>
+                <label class="selection-option"><input type="checkbox" name="salesProducts" value="Thermal Printer">Thermal Printer</label>
+              </div>
+            </fieldset>
+            <fieldset class="selection-group">
+              <legend>Services</legend>
+              <div class="selection-options">
+                <label class="selection-option"><input type="checkbox" name="salesServices" value="Bookkeeping">Bookkeeping</label>
+                <label class="selection-option"><input type="checkbox" name="salesServices" value="Technical Support">Technical Support</label>
+                <label class="selection-option"><input type="checkbox" name="salesServices" value="Training">Training</label>
+                <label class="selection-option"><input type="checkbox" name="salesServices" value="Implementation">Implementation</label>
+                <label class="selection-option"><input type="checkbox" name="salesServices" value="Business Registration">Business Registration</label>
+                <label class="selection-option"><input type="checkbox" name="salesServices" value="Payroll Outsourcing">Payroll Outsourcing</label>
+                <label class="selection-option"><input type="checkbox" name="salesServices" value="Tax Compliance">Tax Compliance</label>
+                <label class="selection-option"><input type="checkbox" name="salesServices" value="Visa Processing">Visa Processing</label>
+                <label class="selection-option"><input type="checkbox" name="salesServices" value="Implementation Support">Implementation Support</label>
+                <label class="selection-option"><input type="checkbox" name="salesServices" value="Training and Implementation">Training and Implementation</label>
+                <label class="selection-option"><input type="checkbox" name="salesServices" value="E-Invoice">E-Invoice</label>
+              </div>
+            </fieldset>
           </div>
           <div class="actions"><button class="primary" type="submit" id="saveSalesButton">Save Company</button><button
               class="light" type="button" data-close-modal="salesModal">Cancel</button></div>
@@ -1146,8 +1357,8 @@
             <div class="field"><label for="itineraryDate">Date *</label><input id="itineraryDate" type="date" required>
             </div>
             <div class="field"><label for="itineraryTime">Time</label><input id="itineraryTime" type="time"></div>
-            <div class="field"><label for="itineraryLocation">Location *</label><input id="itineraryLocation" required
-                placeholder="Address or place name"></div>
+            <div class="field"><label for="itineraryMeetingLink">Online meeting link</label><input
+                id="itineraryMeetingLink" type="url" placeholder="https://..."></div>
             <div class="field full"><label for="itineraryNotes">Notes</label><textarea id="itineraryNotes"></textarea>
             </div>
           </div>
@@ -1172,6 +1383,14 @@
           </select>
         </div>
         <div class="field"><label for="reportDate">Choose date</label><input id="reportDate" type="date"></div>
+        <div class="field"><label for="reportStatus">Deal status</label>
+          <select id="reportStatus">
+            <option value="">All statuses</option>
+            <option>Under Negotiation</option>
+            <option>Closed Deal</option>
+            <option>Lost Deal</option>
+          </select>
+        </div>
         <div class="field admin-only" id="salesPersonFilterWrap" hidden><label for="salesPersonFilter">Sales
             person</label>
           <select id="salesPersonFilter">
@@ -1182,15 +1401,21 @@
       </div>
       <p class="footer-note" id="reportSummary"></p>
       <div class="table-wrap">
-        <table style="min-width:850px">
+        <table style="min-width:1850px">
           <thead>
             <tr>
               <th>Company</th>
+              <th>Client Type</th>
               <th>Sales Person</th>
               <th>Status</th>
               <th>Days</th>
-              <th>Amount</th>
+              <th>Total Sales</th>
+              <th>Prepayments</th>
+              <th>Balance Due</th>
+              <th>Products</th>
+              <th>Services</th>
               <th>Target Close</th>
+              <th>Lost Deal Reason</th>
             </tr>
           </thead>
           <tbody id="reportRows"></tbody>
@@ -1331,6 +1556,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script type="module">
     const STORAGE_KEY = "schoolOutreachTracker_v1";
+    const PDF_LOGO_DATA_URL = "data:image/jpeg;base64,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";
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyD1FVjJgPYW9xSuX1k2BEQ8fSQlf_7i7ec",
       authDomain: "acs-leads-78116.firebaseapp.com",
@@ -1366,6 +1592,7 @@
     let calendarView = "month";
     let selectedCalendarDate = dateKey(calendarCursor);
     let reportRecords = [];
+    let companyAutocompleteItems = [];
     const $ = id => document.getElementById(id);
     const fields = ["school", "contact", "email", "phone", "location", "status", "date", "leadGenerator", "responsible", "notes"];
 
@@ -1400,6 +1627,35 @@
     function formatCurrency(amount) {
       return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 2 }).format(Number(amount) || 0);
     }
+    function recordBalanceDue(record) {
+      return Math.max(0, (Number(record.salesAmount) || 0) - (Number(record.prepaymentAmount) || 0));
+    }
+    function formatPdfAmount(amount) {
+      return `PHP ${(Number(amount) || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+    function selectedSalesOptions(name) {
+      return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(input => input.value);
+    }
+    function setSalesOptions(name, values) {
+      const selected = new Set(Array.isArray(values) ? values : []);
+      document.querySelectorAll(`input[name="${name}"]`).forEach(input => {
+        input.checked = selected.has(input.value);
+      });
+    }
+    function salesOptionsHtml(values) {
+      return Array.isArray(values) && values.length
+        ? values.map(value => escapeHtml(value)).join(", ")
+        : "—";
+    }
+    function validMeetingUrl(value) {
+      if (!value) return "";
+      try {
+        const url = new URL(value);
+        return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
     function dateKey(date) {
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -1420,31 +1676,95 @@
       $("salesForm").reset();
       $("salesDate").value = dateKey(new Date());
       $("salesPerson").value = activeDisplayName();
+      $("clientType").value = "New Client";
       $("salesFormHeading").textContent = "Add Company Sales Record";
       $("saveSalesButton").textContent = "Save Company";
       $("salesFormStatus").textContent = "";
+      updateSalesBalance();
+      updateLostDealReasonVisibility();
     }
     async function saveCloudRecord(collectionName, record) {
       await firebaseSdk.setDoc(firebaseSdk.doc(firebaseSdk.collection(db, collectionName), record.id), record);
     }
     function renderSales() {
       const records = visibleSalesRecords();
-      $("salesRows").innerHTML = records.map(record => `<tr>
-        <td>${escapeHtml(record.company)}</td><td>${escapeHtml(record.salesPerson)}</td>
-        <td><span class="pill ${record.status === "Closed Deal" ? "sent" : "pending"}">${escapeHtml(record.status)}</span></td>
+      const query = $("salesPipelineSearch").value.trim().toLocaleLowerCase();
+      const matchingRecords = records.filter(record => !query || [
+        record.company, record.clientType, record.salesPerson, record.status, record.lostReason,
+        ...(Array.isArray(record.products) ? record.products : []),
+        ...(Array.isArray(record.services) ? record.services : [])
+      ].join(" ").toLocaleLowerCase().includes(query));
+      $("salesRows").innerHTML = matchingRecords.map(record => `<tr>
+        <td>${escapeHtml(record.company)}</td><td>${escapeHtml(record.clientType || "New Client")}</td>
+        <td>${escapeHtml(record.salesPerson)}</td>
+        <td><span class="pill ${record.status === "Closed Deal" ? "sent" : record.status === "Lost Deal" ? "lost" : "pending"}">${escapeHtml(record.status)}</span></td>
         <td>${escapeHtml(record.days)} days</td><td>${formatCurrency(record.salesAmount)}</td>
+        <td>${formatCurrency(record.prepaymentAmount)}</td><td>${formatCurrency(recordBalanceDue(record))}</td>
+        <td><div class="sales-selection-list">${salesOptionsHtml(record.products)}</div></td>
+        <td><div class="sales-selection-list">${salesOptionsHtml(record.services)}</div></td>
         <td>${escapeHtml(record.targetClose || "—")}</td>
+        <td>${escapeHtml(record.status === "Lost Deal" ? record.lostReason || "—" : "—")}</td>
         <td>${canManageSalesRecord() ? `<div class="row-actions">
           <button class="light" type="button" data-edit-sales="${escapeHtml(record.id)}">Edit</button>
           <button class="danger" type="button" data-suspend-sales="${escapeHtml(record.id)}">Suspend</button>
         </div>` : ""}</td>
       </tr>`).join("");
-      $("salesEmpty").style.display = records.length ? "none" : "block";
+      $("salesEmpty").style.display = matchingRecords.length ? "none" : "block";
+      $("salesEmpty").textContent = records.length ? "No company records match your search." : "No company sales records yet.";
       $("salesCompanyCount").textContent = records.length;
       $("closedDealCount").textContent = records.filter(record => record.status === "Closed Deal").length;
       $("negotiationCount").textContent = records.filter(record => record.status === "Under Negotiation").length;
+      refreshCompanySuggestions();
       renderMonthlySales();
       renderReport();
+    }
+    function refreshCompanySuggestions() {
+      const companies = [...visibleSalesRecords()
+        .reduce((groups, record) => {
+          const company = (record.company || "").trim();
+          if (!company) return groups;
+          const key = company.toLocaleLowerCase();
+          if (!groups.has(key)) groups.set(key, { company, records: [] });
+          groups.get(key).records.push(record);
+          return groups;
+        }, new Map()).values()]
+        .sort((a, b) => a.company.localeCompare(b.company));
+      companyAutocompleteItems = companies;
+      if (document.activeElement === $("salesCompany")) renderCompanySuggestions();
+    }
+    function renderCompanySuggestions() {
+      const query = $("salesCompany").value.trim().toLocaleLowerCase();
+      const suggestions = $("salesCompanySuggestions");
+      const matches = companyAutocompleteItems
+        .filter(item => item.company.toLocaleLowerCase().includes(query))
+        .slice(0, 8);
+      suggestions.innerHTML = matches.length
+        ? matches.map(item => {
+          const clientTypes = [...new Set(item.records.map(record => record.clientType || "New Client"))].join(", ");
+          const statuses = [...new Set(item.records.map(record => record.status).filter(Boolean))].join(", ");
+          const count = `${item.records.length} saved record${item.records.length === 1 ? "" : "s"}`;
+          return `<button class="company-suggestion" type="button" role="option" aria-selected="false" data-company-suggestion="${escapeHtml(item.company)}">
+            <strong>${escapeHtml(item.company)}</strong>
+            <small>${escapeHtml([clientTypes, statuses, count].filter(Boolean).join(" · "))}</small>
+          </button>`;
+        }).join("")
+        : `<div class="company-suggestion-empty">${query ? "No saved companies match." : "No saved companies yet."}</div>`;
+      suggestions.hidden = false;
+      $("salesCompany").setAttribute("aria-expanded", "true");
+    }
+    function hideCompanySuggestions() {
+      $("salesCompanySuggestions").hidden = true;
+      $("salesCompany").setAttribute("aria-expanded", "false");
+    }
+    function updateSalesBalance() {
+      const total = Number($("salesAmount").value) || 0;
+      const prepayments = Number($("prepaymentAmount").value) || 0;
+      $("balanceDue").value = formatCurrency(Math.max(0, total - prepayments));
+    }
+    function updateLostDealReasonVisibility() {
+      const isLostDeal = $("dealStatus").value === "Lost Deal";
+      $("lostDealReasonWrap").hidden = !isLostDeal;
+      $("lostDealReason").required = isLostDeal;
     }
     function renderMonthlySales() {
       const month = $("salesMonthPicker").value || dateKey(new Date()).slice(0, 7);
@@ -1503,9 +1823,13 @@
         dayCell.setAttribute("role", "button");
         dayCell.setAttribute("tabindex", "0");
         dayCell.setAttribute("aria-pressed", String(key === selectedCalendarDate));
-        dayCell.innerHTML = `<span class="day-number">${day.getDate()}</span>${events.map(item =>
-          `<a class="calendar-event" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}" target="_blank" rel="noopener" title="${escapeHtml(item.title)} — ${escapeHtml(item.location)}">${escapeHtml(item.time ? `${item.time} ` : "")}${escapeHtml(item.ownerName || "Meeting")} · ${escapeHtml(item.title)}</a>`
-        ).join("")}`;
+        dayCell.innerHTML = `<span class="day-number">${day.getDate()}</span>${events.map(item => {
+          const meetingLink = validMeetingUrl(item.meetingLink);
+          const eventText = `${escapeHtml(item.time ? `${item.time} ` : "")}${escapeHtml(item.ownerName || "Meeting")} · ${escapeHtml(item.title)}`;
+          return meetingLink
+            ? `<a class="calendar-event" href="${escapeHtml(meetingLink)}" target="_blank" rel="noopener" title="${escapeHtml(item.title)} — Open online meeting">${eventText}</a>`
+            : `<span class="calendar-event" title="${escapeHtml(item.title)}">${eventText}</span>`;
+        }).join("")}`;
         $("itineraryCalendar").appendChild(dayCell);
       }
       renderSelectedDay();
@@ -1518,9 +1842,9 @@
       $("selectedDayHeading").textContent = `${selectedDate.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })} · ${items.length} meeting${items.length === 1 ? "" : "s"}`;
       $("selectedDayMeetings").innerHTML = items.length ? items.map(item => `<article class="selected-day-event">
         <strong>${escapeHtml(item.time || "Time not set")} · ${escapeHtml(item.title)}</strong>
-        <p>Sales person: ${escapeHtml(item.ownerName || "Unassigned")} · ${escapeHtml(item.location)}</p>
+        <p>Sales person: ${escapeHtml(item.ownerName || "Unassigned")}</p>
         ${item.notes ? `<p>${escapeHtml(item.notes)}</p>` : ""}
-        <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}" target="_blank" rel="noopener">Open location in Google Maps</a>
+        ${validMeetingUrl(item.meetingLink) ? `<a href="${escapeHtml(validMeetingUrl(item.meetingLink))}" target="_blank" rel="noopener">Join online meeting</a>` : ""}
       </article>`).join("") : `<p class="sub">No meetings or itineraries scheduled for this date.</p>`;
     }
     function renderItineraries() {
@@ -1529,15 +1853,13 @@
       $("itineraryList").innerHTML = items.slice(0, 20).map(item => `<div class="table-wrap" style="padding:12px;margin:8px 0">
         <strong>${escapeHtml(item.title)}</strong> · ${escapeHtml(item.date)} ${escapeHtml(item.time || "")}
         <div class="sub">Sales person: ${escapeHtml(item.ownerName || "Unassigned")}</div>
-        <div class="sub">${escapeHtml(item.location)}${item.notes ? ` · ${escapeHtml(item.notes)}` : ""}</div>
-        <div class="actions"><a class="secondary" style="padding:7px 10px;border-radius:8px;color:white;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}">Open in Google Maps</a>
+        ${item.notes ? `<div class="sub">${escapeHtml(item.notes)}</div>` : ""}
+        <div class="actions">${validMeetingUrl(item.meetingLink) ? `<a class="secondary" style="padding:7px 10px;border-radius:8px;color:white;text-decoration:none" target="_blank" rel="noopener" href="${escapeHtml(validMeetingUrl(item.meetingLink))}">Join online meeting</a>` : ""}
         ${canManageRecord(item) ? `<button class="danger" type="button" data-suspend-itinerary="${escapeHtml(item.id)}">Suspend</button>` : ""}</div>
       </div>`).join("");
       renderCalendar();
     }
-    function currentReportRows() {
-      const period = $("reportPeriod").value;
-      const chosenDate = $("reportDate").value || dateKey(new Date());
+    function getReportRange(period, chosenDate) {
       const anchor = new Date(`${chosenDate}T00:00:00`);
       let start, end;
       if (period === "week") {
@@ -1549,10 +1871,18 @@
         start = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
         end = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0);
       }
-      const from = dateKey(start), to = dateKey(end);
+      return { from: dateKey(start), to: dateKey(end) };
+    }
+    function currentReportRows() {
+      const period = $("reportPeriod").value;
+      const chosenDate = $("reportDate").value || dateKey(new Date());
+      const { from, to } = getReportRange(period, chosenDate);
       let rows = visibleSalesRecords().filter(record => (record.salesDate || "") >= from && (record.salesDate || "") <= to);
       if (["admin", "sales", "user"].includes(activeProfile.role) && $("salesPersonFilter").value) {
         rows = rows.filter(record => record.salesPerson === $("salesPersonFilter").value);
+      }
+      if ($("reportStatus").value) {
+        rows = rows.filter(record => record.status === $("reportStatus").value);
       }
       return { rows, from, to };
     }
@@ -1561,11 +1891,115 @@
       const { rows, from, to } = currentReportRows();
       reportRecords = rows;
       $("reportRows").innerHTML = rows.map(record => `<tr><td>${escapeHtml(record.company)}</td>
-        <td>${escapeHtml(record.salesPerson)}</td><td>${escapeHtml(record.status)}</td>
-        <td>${escapeHtml(record.days)} days</td><td>${formatCurrency(record.salesAmount)}</td>
-        <td>${escapeHtml(record.targetClose || "—")}</td></tr>`).join("");
+        <td>${escapeHtml(record.clientType || "New Client")}</td><td>${escapeHtml(record.salesPerson)}</td>
+        <td>${escapeHtml(record.status)}</td><td>${escapeHtml(record.days)} days</td>
+        <td>${formatCurrency(record.salesAmount)}</td><td>${formatCurrency(record.prepaymentAmount)}</td>
+        <td>${formatCurrency(recordBalanceDue(record))}</td>
+        <td><div class="sales-selection-list">${salesOptionsHtml(record.products)}</div></td>
+        <td><div class="sales-selection-list">${salesOptionsHtml(record.services)}</div></td>
+        <td>${escapeHtml(record.targetClose || "—")}</td>
+        <td>${escapeHtml(record.status === "Lost Deal" ? record.lostReason || "—" : "—")}</td></tr>`).join("");
       $("reportEmpty").style.display = rows.length ? "none" : "block";
       $("reportSummary").textContent = `${$("reportPeriod").value === "week" ? "Weekly" : "Monthly"} report: ${from} to ${to} · ${rows.length} record${rows.length === 1 ? "" : "s"}.`;
+    }
+    function writePdfBlock(doc, lines, state) {
+      const left = 14, width = 182, lineHeight = 5;
+      const wrapped = lines.flatMap(line => doc.splitTextToSize(String(line), width));
+      wrapped.forEach(line => {
+        if (state.y + lineHeight > 280) {
+          doc.addPage();
+          addPdfHeader(doc, state.title, state.subtitle, state.logoData);
+          state.y = 38;
+        }
+        doc.text(line, left, state.y);
+        state.y += lineHeight;
+      });
+      state.y += 3;
+    }
+    function getPdfLogoData() {
+      return PDF_LOGO_DATA_URL;
+    }
+    function addPdfHeader(doc, title, subtitle, logoData) {
+      doc.setFillColor(32, 36, 71);
+      doc.rect(0, 0, 210, 2, "F");
+      doc.addImage(logoData, "JPEG", 14, 8, 55, 12.5);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.setTextColor(32, 36, 71);
+      doc.text(title, 82, 14);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(112, 119, 139);
+      doc.text(doc.splitTextToSize(subtitle, 112).slice(0, 2), 82, 20);
+      doc.setDrawColor(253, 100, 2);
+      doc.setLineWidth(0.8);
+      doc.line(14, 29, 196, 29);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(32, 36, 55);
+    }
+    function requirePdfLibrary() {
+      if (!window.jspdf) throw new Error("The PDF library could not load. Check your internet connection and try again.");
+      return new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+    }
+    async function generateSalesReportPdf() {
+      renderReport();
+      const { rows, from, to } = currentReportRows();
+      const doc = requirePdfLibrary();
+      const periodTitle = `${$("reportPeriod").value === "week" ? "Weekly" : "Monthly"} Sales Report`;
+      const status = $("reportStatus").value || "All statuses";
+      const salesperson = $("salesPersonFilter").value || "All sales people";
+      const subtitle = `${from} to ${to} | ${status} | ${salesperson}`;
+      const logoData = await getPdfLogoData();
+      const state = { y: 38, title: periodTitle, subtitle, logoData };
+      addPdfHeader(doc, state.title, state.subtitle, state.logoData);
+      writePdfBlock(doc, [
+        `${rows.length} record${rows.length === 1 ? "" : "s"}`
+      ], state);
+      if (!rows.length) {
+        writePdfBlock(doc, ["No sales records for this period."], state);
+      }
+      rows.forEach(record => writePdfBlock(doc, [
+        `Company: ${record.company || "—"}`,
+        `Client type: ${record.clientType || "New Client"}`,
+        `Sales person: ${record.salesPerson || "—"} | Status: ${record.status || "—"}`,
+        `Status age: ${record.days || "—"} days`,
+        `Total sales: ${formatPdfAmount(record.salesAmount)} | Prepayments: ${formatPdfAmount(record.prepaymentAmount)} | Balance due: ${formatPdfAmount(recordBalanceDue(record))}`,
+        `Products: ${Array.isArray(record.products) && record.products.length ? record.products.join(", ") : "—"}`,
+        `Services: ${Array.isArray(record.services) && record.services.length ? record.services.join(", ") : "—"}`,
+        `Sales date: ${record.salesDate || "—"} | Target close: ${record.targetClose || "—"}`,
+        ...(record.status === "Lost Deal" ? [`Lost deal reason: ${record.lostReason || "—"}`] : [])
+      ], state));
+      doc.save(`cbsi-sales-report-${from}-to-${to}.pdf`);
+    }
+    async function generateItineraryReportPdf() {
+      const period = $("itineraryReportPeriod").value;
+      const chosenDate = $("itineraryReportDate").value || dateKey(new Date());
+      const { from, to } = getReportRange(period, chosenDate);
+      const rows = visibleItineraries()
+        .filter(item => item.date >= from && item.date <= to)
+        .sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`));
+      const doc = requirePdfLibrary();
+      const title = `${period === "week" ? "Weekly" : "Monthly"} Itinerary Report`;
+      const subtitle = `${from} to ${to}`;
+      const logoData = await getPdfLogoData();
+      const state = { y: 38, title, subtitle, logoData };
+      addPdfHeader(doc, state.title, state.subtitle, state.logoData);
+      writePdfBlock(doc, [
+        `${rows.length} itinerary item${rows.length === 1 ? "" : "s"}`
+      ], state);
+      if (!rows.length) {
+        writePdfBlock(doc, ["No itineraries scheduled for this period."], state);
+      }
+      rows.forEach(item => writePdfBlock(doc, [
+        `Date and time: ${item.date || "—"} ${item.time || ""}`.trim(),
+        `Itinerary: ${item.title || "—"}`,
+        `Sales person: ${item.ownerName || "Unassigned"}`,
+        `Online meeting link: ${validMeetingUrl(item.meetingLink) || "—"}`,
+        `Notes: ${item.notes || "—"}`
+      ], state));
+      doc.save(`cbsi-itinerary-report-${from}-to-${to}.pdf`);
+      $("itineraryReportStatus").textContent = `${rows.length} itinerary item${rows.length === 1 ? "" : "s"} exported for ${from} to ${to}.`;
     }
     function refreshSalesPersonFilter() {
       const select = $("salesPersonFilter");
@@ -1914,36 +2348,66 @@
       downloadBlob(csv, "lead-outreach-records.csv", "text/csv;charset=utf-8;");
     });
     function downloadBlob(content, name, type) { const blob = new Blob([content], { type }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url) }
-    $("pdfButton").addEventListener("click", () => {
+    $("pdfButton").addEventListener("click", async () => {
       const list = visibleSchools();
       if (!list.length) { alert("There are no lead records to export."); return }
-      if (!window.jspdf) { alert("The PDF library could not load. Use your browser's Print option and choose Save as PDF."); window.print(); return }
-      const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: "mm", format: "a4" });
-      const left = 14, width = 182; let y = 17;
-      doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.text("Lead Outreach Tracker", left, y); y += 8;
-      doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text("Exported: " + new Date().toLocaleString(), left, y); y += 8;
-      list.forEach((x, i) => {
-        const lines = [
-          `Lead / Organization: ${x.school || ""}`,
-          `Contact: ${x.contact || "—"} | Email: ${x.email || "—"} | Number: ${x.phone || "—"}`,
-          `Location: ${x.location || "—"}`,
-          `Status: ${x.suspended ? "Suspended" : x.status || "—"} | Last Contact: ${x.date || "—"}`,
-          `Lead Generator: ${x.leadGenerator || "—"}`,
-          `Responsible Person: ${x.responsible || "—"}`,
-          `Additional Information: ${x.notes || "—"}`
-        ];
-        const wrapped = lines.flatMap((line, j) => doc.splitTextToSize(line, width).map(t => ({ text: t, bold: j === 0 })));
-        const blockHeight = wrapped.length * 4.5 + 5;
-        if (y + blockHeight > 280) { doc.addPage(); y = 17 }
-        wrapped.forEach(line => { doc.setFont("helvetica", line.bold ? "bold" : "normal"); doc.setFontSize(9); doc.text(line.text, left, y); y += 4.5 });
-        y += 5; doc.setDrawColor(220); doc.line(left, y - 2, left + width, y - 2);
-      });
-      doc.save("lead-outreach-records.pdf");
+      if (!window.jspdf) { alert("The PDF library could not load. Check your internet connection and try again."); return }
+      try {
+        const doc = requirePdfLibrary();
+        const title = "Lead Outreach Tracker";
+        const subtitle = `Exported ${new Date().toLocaleString()}`;
+        const logoData = await getPdfLogoData();
+        const left = 14, width = 182;
+        let y = 38;
+        addPdfHeader(doc, title, subtitle, logoData);
+        list.forEach(x => {
+          const lines = [
+            `Lead / Organization: ${x.school || ""}`,
+            `Contact: ${x.contact || "—"} | Email: ${x.email || "—"} | Number: ${x.phone || "—"}`,
+            `Location: ${x.location || "—"}`,
+            `Status: ${x.suspended ? "Suspended" : x.status || "—"} | Last Contact: ${x.date || "—"}`,
+            `Lead Generator: ${x.leadGenerator || "—"}`,
+            `Responsible Person: ${x.responsible || "—"}`,
+            `Additional Information: ${x.notes || "—"}`
+          ];
+          const wrapped = lines.flatMap((line, index) => doc.splitTextToSize(line, width).map(text => ({ text, bold: index === 0 })));
+          wrapped.forEach(line => {
+            if (y + 4.5 > 280) {
+              doc.addPage();
+              addPdfHeader(doc, title, subtitle, logoData);
+              y = 38;
+            }
+            doc.setFont("helvetica", line.bold ? "bold" : "normal");
+            doc.setFontSize(9);
+            doc.text(line.text, left, y);
+            y += 4.5;
+          });
+          y += 5;
+          doc.setDrawColor(220);
+          doc.line(left, y - 2, left + width, y - 2);
+        });
+        doc.save("lead-outreach-records.pdf");
+      } catch (error) {
+        console.error("Could not generate lead report PDF:", error);
+        alert(error.message);
+      }
     });
 
     $("addSalesRecordButton").addEventListener("click", () => {
       resetSalesForm();
       openFeatureModal("salesModal");
+    });
+    $("salesPipelineSearch").addEventListener("input", renderSales);
+    $("salesCompany").addEventListener("input", renderCompanySuggestions);
+    $("salesCompany").addEventListener("focus", renderCompanySuggestions);
+    $("salesCompanySuggestions").addEventListener("click", event => {
+      const option = event.target.closest("[data-company-suggestion]");
+      if (!option) return;
+      $("salesCompany").value = option.dataset.companySuggestion;
+      hideCompanySuggestions();
+    });
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".company-autocomplete")) hideCompanySuggestions();
     });
     $("salesForm").addEventListener("submit", async event => {
       event.preventDefault();
@@ -1955,12 +2419,22 @@
       const values = {
         company: $("salesCompany").value.trim(),
         salesPerson: $("salesPerson").value.trim(),
+        clientType: $("clientType").value,
         status: $("dealStatus").value,
         days: Number($("dealDays").value),
         salesAmount: Number($("salesAmount").value) || 0,
+        prepaymentAmount: Number($("prepaymentAmount").value) || 0,
+        products: selectedSalesOptions("salesProducts"),
+        services: selectedSalesOptions("salesServices"),
+        lostReason: $("dealStatus").value === "Lost Deal" ? $("lostDealReason").value.trim() : "",
         salesDate: $("salesDate").value,
         targetClose: $("targetClose").value
       };
+      if (values.prepaymentAmount > values.salesAmount) {
+        $("salesFormStatus").textContent = "Prepayments received cannot exceed the total sales amount.";
+        $("prepaymentAmount").focus();
+        return;
+      }
       const record = existing
         ? { ...existing, ...values }
         : {
@@ -1992,9 +2466,16 @@
         editingSalesId = record.id;
         $("salesCompany").value = record.company || "";
         $("salesPerson").value = record.salesPerson || "";
+        $("clientType").value = record.clientType || "New Client";
         $("dealStatus").value = record.status || "Under Negotiation";
         $("dealDays").value = String(record.days || 30);
         $("salesAmount").value = Number(record.salesAmount) || 0;
+        $("prepaymentAmount").value = Number(record.prepaymentAmount) || 0;
+        setSalesOptions("salesProducts", record.products);
+        setSalesOptions("salesServices", record.services);
+        $("lostDealReason").value = record.lostReason || "";
+        updateSalesBalance();
+        updateLostDealReasonVisibility();
         $("salesDate").value = record.salesDate || dateKey(new Date());
         $("targetClose").value = record.targetClose || "";
         $("salesFormHeading").textContent = "Edit Company Sales Record";
@@ -2034,7 +2515,7 @@
         title: $("itineraryTitle").value.trim(),
         date: $("itineraryDate").value,
         time: $("itineraryTime").value,
-        location: $("itineraryLocation").value.trim(),
+        meetingLink: $("itineraryMeetingLink").value.trim(),
         notes: $("itineraryNotes").value.trim(),
         ownerUid: activeUser.uid,
         ownerName: activeDisplayName(),
@@ -2127,17 +2608,43 @@
       renderMonthlySales();
     });
     $("reportDate").value = dateKey(new Date());
-    $("generateReportButton").addEventListener("click", renderReport);
+    $("itineraryReportDate").value = dateKey(new Date());
+    $("salesAmount").addEventListener("input", updateSalesBalance);
+    $("prepaymentAmount").addEventListener("input", updateSalesBalance);
+    $("dealStatus").addEventListener("change", updateLostDealReasonVisibility);
+    $("generateReportButton").addEventListener("click", async () => {
+      try {
+        await generateSalesReportPdf();
+      } catch (error) {
+        console.error("Could not generate sales report PDF:", error);
+        alert(error.message);
+      }
+    });
+    $("generateItineraryReportButton").addEventListener("click", async () => {
+      try {
+        await generateItineraryReportPdf();
+      } catch (error) {
+        console.error("Could not generate itinerary report PDF:", error);
+        $("itineraryReportStatus").textContent = error.message;
+      }
+    });
     $("reportPeriod").addEventListener("change", renderReport);
     $("reportDate").addEventListener("change", renderReport);
+    $("reportStatus").addEventListener("change", renderReport);
     $("salesPersonFilter").addEventListener("change", renderReport);
     $("exportSalesReport").addEventListener("click", () => {
       if (!reportRecords.length) {
         alert("There are no sales records in this report to export.");
         return;
       }
-      const headers = ["Company", "Sales Person", "Status", "Days", "Sales Amount", "Sales Date", "Target Close"];
-      const rows = reportRecords.map(record => [record.company, record.salesPerson, record.status, record.days, record.salesAmount, record.salesDate, record.targetClose]);
+      const headers = ["Company", "Client Type", "Sales Person", "Status", "Days", "Total Sales", "Prepayments", "Balance Due", "Products", "Services", "Sales Date", "Target Close", "Lost Deal Reason"];
+      const rows = reportRecords.map(record => [
+        record.company, record.clientType || "New Client", record.salesPerson, record.status, record.days,
+        record.salesAmount, record.prepaymentAmount || 0, recordBalanceDue(record),
+        Array.isArray(record.products) ? record.products.join("; ") : "",
+        Array.isArray(record.services) ? record.services.join("; ") : "",
+        record.salesDate, record.targetClose, record.status === "Lost Deal" ? record.lostReason : ""
+      ]);
       const csv = "\uFEFF" + [headers, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
       downloadBlob(csv, "cbsi-sales-report.csv", "text/csv;charset=utf-8;");
     });
