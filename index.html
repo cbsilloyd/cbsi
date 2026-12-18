@@ -1147,6 +1147,7 @@
         onclick="document.getElementById('reportsPanel').scrollIntoView({behavior:'smooth'})">Generate Reports</button>
       <button class="secondary" type="button"
         onclick="document.getElementById('leadReportsPanel').scrollIntoView({behavior:'smooth'})">Lead Reports</button>
+      <a class="secondary" href="public-calendar.html" target="_blank" rel="noopener">View Clasen Calendar</a>
       <a class="secondary" href="school-tracker.html">Lead Outreach Tracker</a>
       <a class="primary dashboard-link admin-only" id="registerUserButton" href="register-user.html" hidden>Register
         User</a>
@@ -1656,6 +1657,7 @@
     let editingSalesId = null;
     let unsubscribeSales = null;
     let unsubscribeItineraries = null;
+    let publicCalendarBackfillDone = false;
     let calendarCursor = new Date();
     let calendarView = "month";
     let selectedCalendarDate = dateKey(calendarCursor);
@@ -1754,6 +1756,43 @@
     }
     async function saveCloudRecord(collectionName, record) {
       await firebaseSdk.setDoc(firebaseSdk.doc(firebaseSdk.collection(db, collectionName), record.id), record);
+    }
+    function isPublicCalendarEntry(item) {
+      return !item.suspended && item.recordStatus !== "Suspended";
+    }
+    function publicItineraryData(item) {
+      return {
+        ownerName: String(item.ownerName || ""),
+        title: String(item.title || ""),
+        date: String(item.date || ""),
+        time: String(item.time || "")
+      };
+    }
+    async function saveItineraryRecord(item) {
+      const itineraryRef = firebaseSdk.doc(firebaseSdk.collection(db, "itineraries"), item.id);
+      const publicRef = firebaseSdk.doc(firebaseSdk.collection(db, "publicItineraries"), item.id);
+      const isActive = isPublicCalendarEntry(item);
+      const existingProjection = isActive ? null : await firebaseSdk.getDoc(publicRef);
+      const batch = firebaseSdk.writeBatch(db);
+      batch.set(itineraryRef, item);
+      if (isActive) {
+        batch.set(publicRef, publicItineraryData(item));
+      } else if (existingProjection && existingProjection.exists()) {
+        batch.delete(publicRef);
+      }
+      await batch.commit();
+    }
+    async function syncPublicCalendarProjections(items) {
+      const manageableItems = items.filter(item => canManageRecord(item));
+      await Promise.all(manageableItems.map(async item => {
+        const publicRef = firebaseSdk.doc(firebaseSdk.collection(db, "publicItineraries"), item.id);
+        if (isPublicCalendarEntry(item)) {
+          await firebaseSdk.setDoc(publicRef, publicItineraryData(item));
+          return;
+        }
+        const existingProjection = await firebaseSdk.getDoc(publicRef);
+        if (existingProjection.exists()) await firebaseSdk.deleteDoc(publicRef);
+      }));
     }
     function renderSales() {
       const records = visibleSalesRecords();
@@ -2404,9 +2443,16 @@
         console.error("Could not receive sales record updates:", error);
         setSyncStatus("Sales data is unavailable. Check your connection and permissions.", true);
       });
-      unsubscribeItineraries = firebaseSdk.onSnapshot(itineraryQuery, snapshot => {
+      unsubscribeItineraries = firebaseSdk.onSnapshot(itineraryQuery, { includeMetadataChanges: true }, snapshot => {
         itineraries = snapshot.docs.map(record => ({ ...record.data(), id: record.id }));
         renderItineraries();
+        if (!publicCalendarBackfillDone && !snapshot.metadata.fromCache) {
+          publicCalendarBackfillDone = true;
+          syncPublicCalendarProjections(itineraries).catch(error => {
+            console.error("Could not sync existing itineraries to the public calendar:", error);
+            setSyncStatus("Some existing itineraries could not be published to the public calendar.", true);
+          });
+        }
       }, error => {
         console.error("Could not receive itinerary updates:", error);
         setSyncStatus("Itineraries are unavailable. Check your connection and permissions.", true);
@@ -2824,7 +2870,7 @@
       $("saveItineraryButton").disabled = true;
       $("itineraryFormStatus").textContent = "Saving…";
       try {
-        await saveCloudRecord("itineraries", item);
+        await saveItineraryRecord(item);
         $("itineraryForm").reset();
         closeFeatureModal("itineraryModal");
       } catch (error) {
@@ -2840,7 +2886,7 @@
       const item = visibleItineraries().find(entry => entry.id === button.dataset.suspendItinerary);
       if (!item || !canManageRecord(item) || !confirm(`Suspend itinerary “${item.title}”? It will be hidden but retained in Firestore.`)) return;
       try {
-        await saveCloudRecord("itineraries", {
+        await saveItineraryRecord({
           ...item,
           recordStatus: "Suspended",
           suspended: true,
