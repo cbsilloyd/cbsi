@@ -287,6 +287,15 @@
       box-shadow: 0 4px 16px #20244708
     }
 
+    .table-scroll {
+      overflow-x: auto;
+      overflow-y: auto
+    }
+
+    #itineraryList.itinerary-list-scroll {
+      overflow-y: scroll
+    }
+
     .pipeline-table {
       min-width: 2145px;
       table-layout: fixed
@@ -767,6 +776,11 @@
         border: 0
       }
 
+      .table-scroll {
+        max-height: none !important;
+        overflow: visible
+      }
+
       table {
         min-width: 0;
         font-size: 10px
@@ -1143,6 +1157,7 @@
     <nav class="dashboard-nav" aria-label="Dashboard navigation">
       <button class="secondary" type="button"
         onclick="document.getElementById('salesDashboard').scrollIntoView({behavior:'smooth'})">Sales Dashboard</button>
+      <a class="secondary" href="proposal-report.html">Proposal Report</a>
       <button class="light" type="button"
         onclick="document.getElementById('reportsPanel').scrollIntoView({behavior:'smooth'})">Generate Reports</button>
       <button class="secondary" type="button"
@@ -1206,7 +1221,7 @@
             <button class="primary" id="addSalesRecordButton" type="button">Add Company</button>
           </div>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap table-scroll">
           <table class="pipeline-table">
             <colgroup>
               <col style="width:190px">
@@ -1427,7 +1442,7 @@
         <button class="primary" id="generateReportButton" type="button">Generate Report</button>
       </div>
       <p class="footer-note" id="reportSummary"></p>
-      <div class="table-wrap">
+      <div class="table-wrap table-scroll">
         <table style="min-width:1850px">
           <thead>
             <tr>
@@ -1479,7 +1494,7 @@
       </div>
       <p class="footer-note" id="leadReportSummary" aria-live="polite">Loading lead report…</p>
       <p class="footer-note" id="leadReportPdfStatus" role="status" aria-live="polite"></p>
-      <div class="table-wrap">
+      <div class="table-wrap table-scroll">
         <table style="min-width:1200px">
           <thead>
             <tr>
@@ -1598,7 +1613,7 @@
         <button class="secondary" type="button" id="csvButton">Export CSV</button>
         <button class="secondary" type="button" id="pdfButton">Export PDF</button>
       </div>
-      <div class="table-wrap" id="listView">
+      <div class="table-wrap table-scroll" id="listView">
         <table>
           <thead>
             <tr>
@@ -1698,6 +1713,10 @@
     function formatCurrency(amount) {
       return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 2 }).format(Number(amount) || 0);
     }
+    function formatTitleCase(value) {
+      return String(value || "").toLocaleLowerCase()
+        .replace(/(^|[^\p{L}\p{N}])(\p{L})/gu, (_, boundary, letter) => `${boundary}${letter.toLocaleUpperCase()}`);
+    }
     function recordBalanceDue(record) {
       return Math.max(0, (Number(record.salesAmount) || 0) - (Number(record.prepaymentAmount) || 0));
     }
@@ -1712,6 +1731,21 @@
       document.querySelectorAll(`input[name="${name}"]`).forEach(input => {
         input.checked = selected.has(input.value);
       });
+    }
+    function constrainTableToTenRows(tbodyId) {
+      const tbody = $(tbodyId);
+      const container = tbody.closest(".table-scroll");
+      const table = tbody.closest("table");
+      if (!container || !table) return;
+      container.scrollTop = 0;
+      if (tbody.rows.length <= 10) {
+        container.style.maxHeight = "";
+        return;
+      }
+      const headerHeight = table.tHead ? table.tHead.getBoundingClientRect().height : 0;
+      const rowsHeight = Array.from(tbody.rows).slice(0, 10)
+        .reduce((height, row) => height + row.getBoundingClientRect().height, 0);
+      container.style.maxHeight = `${Math.ceil(headerHeight + rowsHeight + 4)}px`;
     }
     function salesOptionsHtml(values) {
       return Array.isArray(values) && values.length
@@ -1803,7 +1837,7 @@
         ...(Array.isArray(record.services) ? record.services : [])
       ].join(" ").toLocaleLowerCase().includes(query));
       $("salesRows").innerHTML = matchingRecords.map(record => `<tr>
-        <td>${escapeHtml(record.company)}</td><td>${escapeHtml(record.clientType || "New Client")}</td>
+        <td><strong>${escapeHtml(formatTitleCase(record.company))}</strong></td><td>${escapeHtml(record.clientType || "New Client")}</td>
         <td>${escapeHtml(record.salesPerson)}</td>
         <td><span class="pill ${record.status === "Closed Deal" ? "sent" : record.status === "Lost Deal" ? "lost" : "pending"}">${escapeHtml(record.status)}</span></td>
         <td>${escapeHtml(record.days)} days</td><td>${formatCurrency(record.salesAmount)}</td>
@@ -1817,6 +1851,7 @@
           <button class="danger" type="button" data-suspend-sales="${escapeHtml(record.id)}">Suspend</button>
         </div>` : ""}</td>
       </tr>`).join("");
+      constrainTableToTenRows("salesRows");
       $("salesEmpty").style.display = matchingRecords.length ? "none" : "block";
       $("salesEmpty").textContent = records.length ? "No company records match your search." : "No company sales records yet.";
       $("salesCompanyCount").textContent = records.length;
@@ -1956,15 +1991,26 @@
       </article>`).join("") : `<p class="sub">No meetings or itineraries scheduled for this date.</p>`;
     }
     function renderItineraries() {
-      const items = visibleItineraries().slice().sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`));
-      $("itineraryEmpty").textContent = items.length ? `${items.length} scheduled` : "No itineraries yet";
-      $("itineraryList").innerHTML = items.slice(0, 20).map(item => `<div class="table-wrap" style="padding:12px;margin:8px 0">
+      const today = dateKey(new Date());
+      const items = visibleItineraries()
+        .filter(item => item.date >= today)
+        .sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`));
+      $("itineraryEmpty").textContent = items.length ? `${items.length} scheduled` : "No upcoming itineraries";
+      const itineraryList = $("itineraryList");
+      itineraryList.innerHTML = items.map(item => `<div class="table-wrap" style="padding:12px;margin:8px 0">
         <strong>${escapeHtml(item.title)}</strong> · ${escapeHtml(item.date)} ${escapeHtml(item.time || "")}
         <div class="sub">Sales person: ${escapeHtml(item.ownerName || "Unassigned")}</div>
         ${item.notes ? `<div class="sub">${escapeHtml(item.notes)}</div>` : ""}
         <div class="actions">${validMeetingUrl(item.meetingLink) ? `<a class="secondary" style="padding:7px 10px;border-radius:8px;color:white;text-decoration:none" target="_blank" rel="noopener" href="${escapeHtml(validMeetingUrl(item.meetingLink))}">Join online meeting</a>` : ""}
         ${canManageRecord(item) ? `<button class="danger" type="button" data-suspend-itinerary="${escapeHtml(item.id)}">Suspend</button>` : ""}</div>
       </div>`).join("");
+      itineraryList.classList.toggle("itinerary-list-scroll", items.length > 10);
+      itineraryList.style.maxHeight = "";
+      if (items.length > 10) {
+        const listTop = itineraryList.getBoundingClientRect().top;
+        const tenthItemBottom = itineraryList.children[9].getBoundingClientRect().bottom;
+        itineraryList.style.maxHeight = `${tenthItemBottom - listTop}px`;
+      }
       renderCalendar();
     }
     function getReportRange(period, chosenDate) {
@@ -1998,7 +2044,7 @@
       if (!activeProfile || !$("reportRows")) return;
       const { rows, from, to } = currentReportRows();
       reportRecords = rows;
-      $("reportRows").innerHTML = rows.map(record => `<tr><td>${escapeHtml(record.company)}</td>
+      $("reportRows").innerHTML = rows.map(record => `<tr><td><strong>${escapeHtml(formatTitleCase(record.company))}</strong></td>
         <td>${escapeHtml(record.clientType || "New Client")}</td><td>${escapeHtml(record.salesPerson)}</td>
         <td>${escapeHtml(record.status)}</td><td>${escapeHtml(record.days)} days</td>
         <td>${formatCurrency(record.salesAmount)}</td><td>${formatCurrency(record.prepaymentAmount)}</td>
@@ -2007,6 +2053,7 @@
         <td><div class="sales-selection-list">${salesOptionsHtml(record.services)}</div></td>
         <td>${escapeHtml(record.targetClose || "—")}</td>
         <td>${escapeHtml(record.status === "Lost Deal" ? record.lostReason || "—" : "—")}</td></tr>`).join("");
+      constrainTableToTenRows("reportRows");
       $("reportEmpty").style.display = rows.length ? "none" : "block";
       $("reportSummary").textContent = `${$("reportPeriod").value === "week" ? "Weekly" : "Monthly"} report: ${formatFormalDate(from)} to ${formatFormalDate(to)} · ${rows.length} record${rows.length === 1 ? "" : "s"}.`;
     }
@@ -2296,7 +2343,7 @@
       const periodLabel = $("leadReportPeriod").value === "week" ? "Weekly" : "Monthly";
       const { from, to } = currentLeadReportRange();
       $("leadReportRows").innerHTML = rows.map(record => `<tr>
-        <td>${escapeHtml(record.school || "—")}</td>
+        <td><strong>${escapeHtml(formatTitleCase(record.school || "—"))}</strong></td>
         <td>${escapeHtml(record.location || "—")}</td>
         <td>${escapeHtml(record.responsible || "Unassigned")}</td>
         <td>${escapeHtml(record.leadGenerator || record.createdByName || "—")}</td>
@@ -2304,6 +2351,7 @@
         <td>${escapeHtml(formatFormalDate(leadDateForReport(record)))}</td>
         <td>${escapeHtml(formatFormalDate(record.date))}</td>
       </tr>`).join("");
+      constrainTableToTenRows("leadReportRows");
       $("leadReportEmpty").hidden = rows.length > 0;
       $("leadReportSummary").textContent = `${periodLabel} report: ${formatFormalDate(from)} to ${formatFormalDate(to)} · ${rows.length} lead${rows.length === 1 ? "" : "s"} · ${leadReportLocationLabel()} · ${leadReportSalesPersonLabel()}`;
     }
@@ -2546,7 +2594,7 @@
       renderKanban(list);
       setActiveView(activeView);
       $("schoolRows").innerHTML = list.map(x => `<tr>
-    <td><div class="school">${escapeHtml(x.school)}</div><div class="sub">${escapeHtml(x.contact || "No contact person")}</div></td>
+    <td><div class="school">${escapeHtml(formatTitleCase(x.school))}</div><div class="sub">${escapeHtml(x.contact || "No contact person")}</div></td>
     <td>${escapeHtml(x.location || "—")}</td>
     <td>${escapeHtml(x.email)}<div class="sub">${escapeHtml(x.phone)}</div></td>
     <td>${escapeHtml(x.leadGenerator || "—")}</td>
@@ -2555,6 +2603,7 @@
     <td><span class="pill ${statusClass(x.status)}">${escapeHtml(x.status)}</span></td>
     <td><div class="row-actions"><button class="light" onclick="editSchool('${x.id}')">Edit</button><button class="danger" onclick="deleteSchool('${x.id}')">Suspend</button></div></td>
   </tr>`).join("");
+      constrainTableToTenRows("schoolRows");
     }
     function openModal() { $("schoolModal").classList.add("open"); document.body.style.overflow = "hidden"; }
     function closeModal() { $("schoolModal").classList.remove("open"); document.body.style.overflow = ""; }
@@ -2845,7 +2894,6 @@
         alert(`Could not suspend sales record: ${error.message}`);
       }
     });
-
     $("addItineraryButton").addEventListener("click", () => {
       $("itineraryForm").reset();
       $("itineraryDate").value = dateKey(new Date());
