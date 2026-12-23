@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proposal Report · CBSI</title>
+  <style>
+    :root {
+      --navy: #202447;
+      --orange: #fd6402;
+      --ink: #202437;
+      --muted: #70778b;
+      --line: #e6e8ef;
+      --bg: #f5f6fa
+    }
+
+    * { box-sizing: border-box }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, Segoe UI, Arial, sans-serif }
+    header { background: var(--navy); color: #fff; padding: 22px max(20px, calc((100% - 1180px)/2)) }
+    header img { width: 215px; max-width: 70%; height: auto; object-fit: contain }
+    header h1 { margin: 10px 0 2px; font-size: 26px }
+    header p { margin: 0; color: #d9dbea }
+    main { max-width: 1180px; margin: 24px auto; padding: 0 20px 50px }
+    .account-toolbar, .toolbar, .filters, .actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap }
+    .account-toolbar { justify-content: flex-end; margin-bottom: 16px }
+    .account-identity { margin-right: auto }
+    .account-identity strong { display: block; color: var(--navy) }
+    .account-identity p { margin: 0; color: var(--muted); font-size: 12px }
+    .toolbar { justify-content: space-between; margin-bottom: 14px }
+    .toolbar h2 { margin: 0; color: var(--navy); font-size: 18px }
+    .panel { margin-bottom: 18px; padding: 20px; border: 1px solid var(--line); border-radius: 13px; background: #fff; box-shadow: 0 3px 14px #20244708 }
+    input, select { width: 100%; padding: 9px 11px; border: 1px solid #dce1ed; border-radius: 8px; background: #fbfcff; color: var(--ink); font: inherit }
+    label { color: #4c5266; font-size: 12px; font-weight: 700 }
+    button, .button-link { border: 0; border-radius: 8px; padding: 9px 13px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none }
+    button:disabled { cursor: default; opacity: .7 }
+    .primary { background: var(--orange); color: #fff }
+    .secondary { background: var(--navy); color: #fff }
+    .light { background: #eef0f6; color: var(--navy) }
+    .danger { background: #fff0ed; color: #b93820 }
+    .filters { align-items: end }
+    .filters input[type="number"] { width: 130px }
+    .filters input[type="search"] { width: min(290px, 100%) }
+    .field { display: flex; flex-direction: column; gap: 6px }
+    .kanban-view { overflow-x: auto; padding-bottom: 5px }
+    .kanban-board { display: grid; grid-auto-columns: minmax(245px, 1fr); grid-auto-flow: column; align-items: start; gap: 13px; min-height: 220px }
+    .kanban-column { display: flex; max-height: 70vh; min-height: 220px; flex-direction: column; padding: 12px; border: 1px solid #e2e7f2; border-radius: 14px; background: linear-gradient(160deg, #f8f9fd, #f1f3fa) }
+    .kanban-column-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding: 2px 2px 10px; border-bottom: 1px solid #e0e5f0; color: var(--navy); font-size: 13px; font-weight: 750 }
+    .kanban-count { display: inline-grid; min-width: 25px; height: 25px; place-items: center; padding: 0 7px; border: 1px solid #dfe4f1; border-radius: 20px; background: #fff; color: #646d87; font-size: 11px }
+    .kanban-column-body { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 140px; overflow-y: auto }
+    .proposal-card { padding: 13px; border: 1px solid #e0e5f0; border-radius: 12px; background: #fff; box-shadow: 0 3px 10px #2024470c; overflow-wrap: anywhere }
+    .proposal-card-reference { margin: 0 0 7px; color: var(--navy); font-size: 15px; font-weight: 800; letter-spacing: .02em }
+    .proposal-card-company { margin: 0; color: var(--ink); font-size: 13px; font-weight: 700 }
+    .proposal-card-meta { display: grid; gap: 5px; margin-top: 10px; color: #62697d; font-size: 11px }
+    .proposal-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; padding-top: 10px; border-top: 1px solid #edf0f6 }
+    .proposal-card-actions button { padding: 6px 9px; font-size: 11px }
+    .won-color { display: flex; align-items: center; gap: 7px; font-weight: 700 }
+    .won-color input[type="color"] { width: 34px; height: 27px; padding: 2px; cursor: pointer }
+    .pill { display: inline-flex; width: fit-content; align-items: center; border-radius: 30px; padding: 4px 9px; background: #eef0f6; color: #4e5570; font-size: 11px; font-weight: 700 }
+    .pill.won { background: #e7f6ed; color: #187343 }
+    .pill.lost, .pill.suspended { background: #fff0ed; color: #b93820 }
+    .pill.negotiation { background: #fff3df; color: #946000 }
+    .empty, .footer-note { color: var(--muted); font-size: 12px }
+    .empty { padding: 24px; text-align: center }
+    .sync-status, .form-status { color: #a33a2a; font-size: 13px }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 16px; background: #0f142da8 }
+    .modal-backdrop.open { display: flex }
+    .modal { width: min(680px, 100%); max-height: 92vh; overflow: auto; border-radius: 16px; background: #fff }
+    .modal-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 16px 22px; background: var(--navy); color: #fff }
+    .modal-head h2 { margin: 0; font-size: 18px }
+    #proposalForm { padding: 22px }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px }
+    .field.full { grid-column: 1/-1 }
+    [hidden] { display: none !important }
+    @media(max-width:700px) {
+      .form-grid { grid-template-columns: 1fr }
+      .field.full { grid-column: auto }
+      .panel { padding: 14px }
+      .filters, .filters .field, .filters input[type="search"] { width: 100% }
+    }
+    @media print {
+      @page { size: landscape }
+      header, .account-toolbar, .filters, .actions, .proposal-card-actions, .footer-note { display: none !important }
+      main { max-width: none; margin: 0; padding: 0 }
+      .panel { border: 0; box-shadow: none; padding: 0 }
+      .kanban-board { grid-auto-columns: minmax(200px, 1fr) }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <img src="img/cbsilogow.png" alt="Clasen Business Solutions">
+    <h1>Proposal Report</h1>
+    <p>Track proposal references by product list and year.</p>
+  </header>
+  <p id="authLoading" class="empty" role="status">Loading proposal report…</p>
+  <main id="appContent" hidden>
+    <div class="account-toolbar">
+      <div class="account-identity">
+        <strong id="userIdentity"></strong>
+        <p id="welcomeGreeting">Good day</p>
+      </div>
+      <p id="syncStatus" class="sync-status" role="status" aria-live="polite" hidden></p>
+      <a class="button-link light" href="index.html">Back to Sales Dashboard</a>
+      <button class="light" type="button" id="logoutButton">Sign out</button>
+    </div>
+    <section class="panel">
+      <div class="toolbar">
+        <h2>Proposal lists</h2>
+        <div class="filters">
+          <label class="field" for="reportYear">Year
+            <input id="reportYear" type="number" min="1" max="9999" step="1">
+          </label>
+          <label class="field" for="recordStatusFilter">Record status
+            <select id="recordStatusFilter">
+              <option value="Active">Active</option>
+              <option value="Suspended">Suspended</option>
+              <option value="All">All</option>
+            </select>
+          </label>
+          <input id="proposalSearch" type="search" aria-label="Search proposals"
+            placeholder="Search company or reference...">
+          <button class="primary" type="button" id="addProposalButton">＋ Add Proposal</button>
+        </div>
+      </div>
+      <p class="footer-note">Select any year from 1 to 9999. Reference numbers restart separately for every list and year. Choose a company from the pipeline—no company-name typing needed.</p>
+      <div class="kanban-view">
+        <div class="kanban-board" id="proposalBoard"></div>
+      </div>
+      <p id="proposalSummary" class="footer-note"></p>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="proposalModal" role="dialog" aria-modal="true" aria-labelledby="proposalFormHeading">
+    <section class="modal">
+      <div class="modal-head">
+        <h2 id="proposalFormHeading">Add Proposal</h2>
+        <button class="light" type="button" data-close-modal aria-label="Close">Close</button>
+      </div>
+      <form id="proposalForm">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="proposalCompany">Company from sales pipeline *</label>
+            <select id="proposalCompany" required></select>
+          </div>
+          <div class="field">
+            <label for="proposalCategory">Proposal list *</label>
+            <select id="proposalCategory" required>
+              <option value="">Select a list</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="proposalYear">Reference year *</label>
+            <input id="proposalYear" type="number" min="1" max="9999" step="1" required>
+          </div>
+          <div class="field">
+            <label for="proposalDate">Proposal date *</label>
+            <input id="proposalDate" type="date" required>
+          </div>
+          <div class="field">
+            <label for="proposalDealStatus">Deal status</label>
+            <select id="proposalDealStatus">
+              <option>Under Negotiation</option>
+              <option>Closed Deal</option>
+              <option>Lost Deal</option>
+            </select>
+          </div>
+          <div class="field" id="proposalColorWrap" hidden>
+            <label for="proposalColor">Won color</label>
+            <input id="proposalColor" type="color" value="#dcfce7">
+          </div>
+          <div class="field full" id="proposalReferenceWrap" hidden>
+            <label for="proposalReference">Assigned reference</label>
+            <input id="proposalReference" readonly>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:16px">
+          <button class="primary" type="submit" id="saveProposalButton">Create Proposal</button>
+          <button class="light" type="button" data-close-modal>Cancel</button>
+        </div>
+        <p id="proposalFormStatus" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
+
+  <script type="module">
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD1FVjJgPYW9xSuX1k2BEQ8fSQlf_7i7ec",
+      authDomain: "acs-leads-78116.firebaseapp.com",
+      projectId: "acs-leads-78116",
+      storageBucket: "acs-leads-78116.firebasestorage.app",
+      messagingSenderId: "834891276513",
+      appId: "1:834891276513:web:3af738b4af3fc0e4f0d7a0",
+      measurementId: "G-2MSL0WJZLD"
+    };
+    const PROPOSAL_CATEGORIES = [
+      { id: "accountingsuite", name: "AccountingSuite", prefix: "ACS" },
+      { id: "sage50", name: "Sage 50", prefix: "S50" },
+      { id: "smartbooks", name: "SmartBooks", prefix: "SB" },
+      { id: "services", name: "Services", prefix: "CBSI" },
+      { id: "onecerp", name: "1C ERP", prefix: "1C" },
+      { id: "tagrainpos", name: "Tagrain POS", prefix: "TAGPOS" },
+      { id: "payfactor", name: "PayFactor", prefix: "PF" },
+      { id: "esweldo", name: "ESweldo", prefix: "ES" }
+    ].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base", numeric: true }));
+    const $ = id => document.getElementById(id);
+    let firebaseSdk = null;
+    let db = null;
+    let auth = null;
+    let activeUser = null;
+    let activeProfile = null;
+    let salesRecords = [];
+    let proposalRecords = [];
+    let editingProposalId = null;
+    let unsubscribeSales = null;
+    let unsubscribeProposals = null;
+
+    function dateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+    function recordId() {
+      return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
+    function escapeHtml(value = "") {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[character]));
+    }
+    function setSyncStatus(message, isError = false) {
+      $("syncStatus").textContent = message;
+      $("syncStatus").hidden = !message;
+      $("syncStatus").style.color = isError ? "#a33a2a" : "#187343";
+    }
+    function setFormStatus(message, isError = true) {
+      $("proposalFormStatus").textContent = message;
+      $("proposalFormStatus").style.color = isError ? "#a33a2a" : "#187343";
+    }
+    function validYear(value) {
+      const year = Number(value);
+      return Number.isInteger(year) && year >= 1 && year <= 9999 ? year : null;
+    }
+    function getActivePipelineCompanies() {
+      const uniqueCompanies = salesRecords
+        .filter(record => !record.suspended && record.recordStatus !== "Suspended" && String(record.company || "").trim())
+        .sort((a, b) => String(b.createdAt || b.salesDate || "").localeCompare(String(a.createdAt || a.salesDate || "")))
+        .reduce((companies, record) => {
+          const key = String(record.company).trim().toLocaleLowerCase();
+          if (!companies.has(key)) companies.set(key, record);
+          return companies;
+        }, new Map());
+      return new Map([...uniqueCompanies.values()]
+        .sort((a, b) => String(a.company).localeCompare(String(b.company), "en", { sensitivity: "base" }))
+        .map(record => [String(record.company).trim().toLocaleLowerCase(), record]));
+    }
+    function renderCompanyOptions(selectedId = "", includeStoredCompany = null) {
+      const select = $("proposalCompany");
+      const options = ['<option value="">Select a company from the pipeline</option>'];
+      const companies = [...getActivePipelineCompanies().values()];
+      companies.forEach(record => {
+        options.push(`<option value="${escapeHtml(record.id)}">${escapeHtml(record.company)}</option>`);
+      });
+      const selectedExists = companies.some(record => record.id === selectedId);
+      if (selectedId && !selectedExists && includeStoredCompany) {
+        options.push(`<option value="${escapeHtml(selectedId)}">${escapeHtml(includeStoredCompany)} (not active in pipeline)</option>`);
+      }
+      if (!companies.length && !includeStoredCompany) {
+        options.push('<option value="" disabled>No active companies in the pipeline</option>');
+      }
+      select.innerHTML = options.join("");
+      select.value = selectedId || "";
+    }
+    function renderCategoryOptions(selected = "") {
+      $("proposalCategory").innerHTML = `<option value="">Select a list</option>${PROPOSAL_CATEGORIES
+        .map(category => `<option value="${category.id}">${escapeHtml(category.name)} (${category.prefix})</option>`).join("")}`;
+      $("proposalCategory").value = selected;
+    }
+    function statusClass(status) {
+      if (status === "Closed Deal") return "won";
+      if (status === "Lost Deal") return "lost";
+      return "negotiation";
+    }
+    function renderBoard() {
+      const year = validYear($("reportYear").value);
+      if (!year) {
+        $("proposalBoard").innerHTML = "";
+        $("proposalSummary").textContent = "Enter a year from 1 to 9999.";
+        return;
+      }
+      $("reportYear").value = String(year);
+      const search = $("proposalSearch").value.trim().toLocaleLowerCase();
+      const statusFilter = $("recordStatusFilter").value;
+      const filtered = proposalRecords.filter(record =>
+        Number(record.year) === year
+        && (statusFilter === "All" || (record.recordStatus || (record.suspended ? "Suspended" : "Active")) === statusFilter)
+        && (!search || `${record.company || ""} ${record.reference || ""}`.toLocaleLowerCase().includes(search))
+      );
+      $("proposalBoard").innerHTML = PROPOSAL_CATEGORIES.map(category => {
+        const cards = filtered.filter(record => record.category === category.id)
+          .sort((a, b) => Number(a.sequence) - Number(b.sequence));
+        return `<section class="kanban-column">
+          <div class="kanban-column-head">
+            <span>${escapeHtml(category.name)} · ${category.prefix}${year}</span>
+            <span class="kanban-count">${cards.length}</span>
+          </div>
+          <div class="kanban-column-body">
+            ${cards.length ? cards.map(record => {
+              const isWon = record.status === "Closed Deal";
+              const color = /^#[0-9a-f]{6}$/i.test(record.proposalColor || "") ? record.proposalColor : "#dcfce7";
+              const isSuspended = record.recordStatus === "Suspended" || record.suspended;
+              return `<article class="proposal-card" ${isWon ? `style="background-color:${color}"` : ""}>
+                <h3 class="proposal-card-reference">${escapeHtml(record.reference)}</h3>
+                <p class="proposal-card-company">${escapeHtml(record.company)}</p>
+                <div class="proposal-card-meta">
+                  <span>${escapeHtml(record.proposalDate || "No date")}</span>
+                  <span class="pill ${statusClass(record.status)}">${escapeHtml(record.status || "Under Negotiation")}</span>
+                  <span class="pill ${isSuspended ? "suspended" : ""}">${isSuspended ? "Suspended" : "Active"}</span>
+                </div>
+                <div class="proposal-card-actions">
+                  <button class="light" type="button" data-proposal-action="edit" data-proposal-id="${escapeHtml(record.id)}">Edit</button>
+                  ${isSuspended
+                    ? `<button class="primary" type="button" data-proposal-action="reactivate" data-proposal-id="${escapeHtml(record.id)}">Reactivate</button>`
+                    : `<button class="danger" type="button" data-proposal-action="suspend" data-proposal-id="${escapeHtml(record.id)}">Suspend</button>`}
+                  ${isWon ? `<label class="won-color">Won color
+                    <input type="color" value="${color}" data-proposal-color="${escapeHtml(record.id)}" aria-label="Won color for ${escapeHtml(record.company)}">
+                  </label>` : ""}
+                </div>
+              </article>`;
+            }).join("") : `<div class="empty">No proposals</div>`}
+          </div>
+        </section>`;
+      }).join("");
+      $("proposalSummary").textContent = `${filtered.length} proposal${filtered.length === 1 ? "" : "s"} shown for ${year}.`;
+    }
+    function updateWonColorVisibility() {
+      $("proposalColorWrap").hidden = $("proposalDealStatus").value !== "Closed Deal";
+    }
+    function openModal() {
+      $("proposalModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+    function closeModal() {
+      $("proposalModal").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    function resetForm() {
+      editingProposalId = null;
+      $("proposalForm").reset();
+      $("proposalYear").disabled = false;
+      $("proposalCategory").disabled = false;
+      renderCompanyOptions();
+      renderCategoryOptions();
+      $("proposalYear").value = String(validYear($("reportYear").value) || new Date().getFullYear());
+      $("proposalDate").value = dateKey(new Date());
+      $("proposalDealStatus").value = "Under Negotiation";
+      $("proposalColor").value = "#dcfce7";
+      $("proposalReferenceWrap").hidden = true;
+      $("proposalFormHeading").textContent = "Add Proposal";
+      $("saveProposalButton").textContent = "Create Proposal";
+      $("proposalFormStatus").textContent = "";
+      updateWonColorVisibility();
+    }
+    function beginEditProposal(record) {
+      editingProposalId = record.id;
+      renderCompanyOptions(record.companyId || "", record.company || "");
+      renderCategoryOptions(record.category);
+      $("proposalYear").value = String(record.year);
+      $("proposalYear").disabled = true;
+      $("proposalCategory").disabled = true;
+      $("proposalDate").value = record.proposalDate || dateKey(new Date());
+      $("proposalDealStatus").value = record.status || "Under Negotiation";
+      $("proposalColor").value = /^#[0-9a-f]{6}$/i.test(record.proposalColor || "") ? record.proposalColor : "#dcfce7";
+      $("proposalReference").value = record.reference || "";
+      $("proposalReferenceWrap").hidden = false;
+      $("proposalFormHeading").textContent = "Edit Proposal";
+      $("saveProposalButton").textContent = "Save Changes";
+      $("proposalFormStatus").textContent = "";
+      updateWonColorVisibility();
+      openModal();
+    }
+    async function createProposal(record) {
+      const category = PROPOSAL_CATEGORIES.find(item => item.id === record.category);
+      if (!category) throw new Error("Select a valid proposal list.");
+      const year = validYear(record.year);
+      if (!year) throw new Error("Enter a year from 1 to 9999.");
+      const proposalRef = firebaseSdk.doc(db, "proposalRecords", record.id);
+      const counterRef = firebaseSdk.doc(db, "proposalCounters", `${category.id}-${year}`);
+      await firebaseSdk.runTransaction(db, async transaction => {
+        const counter = await transaction.get(counterRef);
+        const lastSequence = counter.exists() ? Math.max(0, Number(counter.data().lastSequence) || 0) : 0;
+        const sequence = lastSequence + 1;
+        const reference = `${category.prefix}${year}-${String(sequence).padStart(2, "0")}`;
+        transaction.set(counterRef, {
+          category: category.id,
+          year,
+          lastSequence: sequence,
+          updatedAt: new Date().toISOString()
+        });
+        transaction.set(proposalRef, {
+          ...record,
+          year,
+          sequence,
+          reference,
+          recordStatus: "Active",
+          suspended: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        });
+      });
+    }
+    async function saveProposalStatus(record, suspended) {
+      const updated = {
+        ...record,
+        suspended,
+        recordStatus: suspended ? "Suspended" : "Active",
+        updatedAt: new Date().toISOString()
+      };
+      if (suspended) updated.suspendedAt = new Date().toISOString();
+      else delete updated.suspendedAt;
+      await firebaseSdk.setDoc(firebaseSdk.doc(db, "proposalRecords", record.id), updated);
+    }
+    async function loadFirebaseSdk() {
+      const [appSdk, authSdk, firestoreSdk] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js")
+      ]);
+      firebaseSdk = { ...appSdk, ...authSdk, ...firestoreSdk };
+    }
+    function subscribeToRecords(user) {
+      const salesCollection = firebaseSdk.collection(db, "salesRecords");
+      const canViewSalesTeam = ["admin", "sales", "user"].includes(activeProfile.role);
+      const salesQuery = canViewSalesTeam
+        ? salesCollection
+        : firebaseSdk.query(salesCollection, firebaseSdk.where("ownerUid", "==", user.uid));
+      unsubscribeSales = firebaseSdk.onSnapshot(salesQuery, snapshot => {
+        salesRecords = snapshot.docs.map(document => ({ ...document.data(), id: document.id }));
+        renderCompanyOptions($("proposalCompany").value);
+      }, error => {
+        console.error("Could not receive sales pipeline companies:", error);
+        setSyncStatus("Pipeline companies are unavailable. Check your connection and permissions.", true);
+      });
+      unsubscribeProposals = firebaseSdk.onSnapshot(firebaseSdk.collection(db, "proposalRecords"), snapshot => {
+        proposalRecords = snapshot.docs.map(document => ({ ...document.data(), id: document.id }));
+        renderBoard();
+        setSyncStatus("");
+      }, error => {
+        console.error("Could not receive proposal updates:", error);
+        setSyncStatus("Proposal records are unavailable. Check your connection and permissions.", true);
+      });
+    }
+    async function subscribeToDashboard(user) {
+      activeUser = user;
+      db = firebaseSdk.getFirestore(firebaseSdk.getApp());
+      const profileSnapshot = await firebaseSdk.getDoc(firebaseSdk.doc(db, "users", user.uid));
+      const isBootstrapAdmin = user.email === "admin@cbsi-sales.com";
+      activeProfile = profileSnapshot.exists()
+        ? profileSnapshot.data()
+        : { displayName: isBootstrapAdmin ? "Admin" : user.displayName || "User", role: isBootstrapAdmin ? "admin" : "sales" };
+      if (activeProfile.role === "user") activeProfile.role = "sales";
+      if (!profileSnapshot.exists() || (isBootstrapAdmin && activeProfile.role !== "admin")) {
+        activeProfile.role = isBootstrapAdmin ? "admin" : "sales";
+        activeProfile.displayName = activeProfile.displayName || activeProfile.username || user.displayName || "User";
+        await firebaseSdk.setDoc(firebaseSdk.doc(db, "users", user.uid), {
+          ...activeProfile,
+          email: user.email,
+          createdAt: new Date().toISOString()
+        }, { merge: true });
+      }
+      if (activeProfile.role === "hr") {
+        window.location.replace("school-tracker.html");
+        return;
+      }
+      $("userIdentity").textContent = activeProfile.displayName || activeProfile.username || user.displayName || "User";
+      $("welcomeGreeting").textContent = `Good day, ${$("userIdentity").textContent}`;
+      $("authLoading").hidden = true;
+      $("appContent").hidden = false;
+      $("reportYear").value = String(new Date().getFullYear());
+      renderCategoryOptions();
+      resetForm();
+      subscribeToRecords(user);
+      renderBoard();
+    }
+    async function initializeTracker() {
+      try {
+        await loadFirebaseSdk();
+        const app = firebaseSdk.getApps().length ? firebaseSdk.getApp() : firebaseSdk.initializeApp(FIREBASE_CONFIG);
+        auth = firebaseSdk.getAuth(app);
+        firebaseSdk.onAuthStateChanged(auth, user => {
+          if (!user) {
+            window.location.replace("login.html");
+            return;
+          }
+          subscribeToDashboard(user).catch(error => {
+            console.error("Could not start proposal report:", error);
+            setSyncStatus(`Could not load proposal report: ${error.message}`, true);
+          });
+        }, error => {
+          console.error("Could not verify sign-in:", error);
+          $("authLoading").textContent = "Unable to verify sign-in. Please refresh the page.";
+        });
+      } catch (error) {
+        console.error("Could not initialize proposal report:", error);
+        $("authLoading").textContent = "Unable to load proposal report. Please refresh the page.";
+      }
+    }
+
+    $("logoutButton").addEventListener("click", async () => {
+      try {
+        if (unsubscribeSales) unsubscribeSales();
+        if (unsubscribeProposals) unsubscribeProposals();
+        await firebaseSdk.signOut(auth);
+      } catch (error) {
+        console.error("Could not sign out:", error);
+        setSyncStatus(`Could not sign out: ${error.message}`, true);
+      }
+    });
+    $("reportYear").addEventListener("change", renderBoard);
+    $("recordStatusFilter").addEventListener("change", renderBoard);
+    $("proposalSearch").addEventListener("input", renderBoard);
+    $("addProposalButton").addEventListener("click", () => {
+      resetForm();
+      if (!getActivePipelineCompanies().size) {
+        setFormStatus("Add an active company to the Sales Dashboard before creating a proposal.");
+      }
+      openModal();
+    });
+    $("proposalDealStatus").addEventListener("change", updateWonColorVisibility);
+    $("proposalCompany").addEventListener("change", () => {
+      const company = salesRecords.find(record => record.id === $("proposalCompany").value);
+      if (company && ["Under Negotiation", "Closed Deal", "Lost Deal"].includes(company.status)) {
+        $("proposalDealStatus").value = company.status;
+        updateWonColorVisibility();
+      }
+    });
+    $("proposalForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const companyId = $("proposalCompany").value;
+      const pipelineRecord = salesRecords.find(record => record.id === companyId);
+      const editing = editingProposalId && proposalRecords.find(record => record.id === editingProposalId);
+      const company = pipelineRecord && !pipelineRecord.suspended && pipelineRecord.recordStatus !== "Suspended"
+        ? pipelineRecord.company
+        : editing && editing.companyId === companyId ? editing.company : "";
+      if (!company) {
+        setFormStatus("Choose an active company from the sales pipeline.");
+        return;
+      }
+      const record = {
+        id: editing ? editing.id : recordId(),
+        companyId,
+        company,
+        category: editing ? editing.category : $("proposalCategory").value,
+        year: editing ? editing.year : $("proposalYear").value,
+        proposalDate: $("proposalDate").value,
+        status: $("proposalDealStatus").value,
+        proposalColor: $("proposalColor").value,
+        ownerUid: editing ? editing.ownerUid : activeUser.uid,
+        ownerName: editing ? editing.ownerName : activeProfile.displayName || activeProfile.username || activeUser.displayName || "User"
+      };
+      $("saveProposalButton").disabled = true;
+      setFormStatus(editing ? "Saving changes…" : "Creating proposal…", false);
+      try {
+        if (editing) {
+          record.reference = editing.reference;
+          record.sequence = editing.sequence;
+          record.recordStatus = editing.recordStatus || "Active";
+          record.suspended = Boolean(editing.suspended);
+          record.createdAt = editing.createdAt;
+          record.updatedAt = new Date().toISOString();
+          if (editing.suspendedAt) record.suspendedAt = editing.suspendedAt;
+          await firebaseSdk.setDoc(firebaseSdk.doc(db, "proposalRecords", record.id), record);
+        } else {
+          await createProposal(record);
+        }
+        closeModal();
+        renderBoard();
+      } catch (error) {
+        console.error("Could not save proposal record:", error);
+        setFormStatus(`Could not save proposal: ${error.message}`);
+      } finally {
+        $("saveProposalButton").disabled = false;
+      }
+    });
+    $("proposalBoard").addEventListener("click", async event => {
+      const button = event.target.closest("[data-proposal-action]");
+      if (!button) return;
+      const record = proposalRecords.find(item => item.id === button.dataset.proposalId);
+      if (!record) return;
+      const action = button.dataset.proposalAction;
+      if (action === "edit") {
+        beginEditProposal(record);
+        return;
+      }
+      const suspended = action === "suspend";
+      if (suspended && !confirm(`Suspend proposal ${record.reference} for ${record.company}? It will remain in the report when Suspended is selected.`)) return;
+      try {
+        await saveProposalStatus(record, suspended);
+        setSyncStatus(suspended ? `${record.reference} suspended.` : `${record.reference} reactivated.`);
+      } catch (error) {
+        console.error("Could not update proposal status:", error);
+        setSyncStatus(`Could not update proposal status: ${error.message}`, true);
+      }
+    });
+    $("proposalBoard").addEventListener("change", async event => {
+      const colorInput = event.target.closest("[data-proposal-color]");
+      if (!colorInput) return;
+      const record = proposalRecords.find(item => item.id === colorInput.dataset.proposalColor);
+      if (!record || record.status !== "Closed Deal" || !/^#[0-9a-f]{6}$/i.test(colorInput.value)) return;
+      try {
+        await firebaseSdk.setDoc(firebaseSdk.doc(db, "proposalRecords", record.id), {
+          ...record,
+          proposalColor: colorInput.value,
+          updatedAt: new Date().toISOString()
+        });
+      } catch (error) {
+        console.error("Could not save won color:", error);
+        setSyncStatus(`Could not save won color: ${error.message}`, true);
+      }
+    });
+    document.querySelectorAll("[data-close-modal]").forEach(button => button.addEventListener("click", closeModal));
+    $("proposalModal").addEventListener("click", event => {
+      if (event.target === $("proposalModal")) closeModal();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeModal();
+    });
+
+    initializeTracker();
+  </script>
+</body>
+
+</html>
