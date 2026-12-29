@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Settings · CBSI</title>
+  <link rel="icon" type="image/png" href="img/k.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app-navigation.css">
+  <script src="app-navigation.js" defer></script>
+  <style>
+    :root {
+      --navy: #202447;
+      --orange: #fd6402;
+      --ink: #202437;
+      --muted: #70778b;
+      --line: #e6e8ef;
+      --bg: #f5f6fa
+    }
+
+    * { box-sizing: border-box }
+    body { min-height: 100vh; margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Montserrat, "Segoe UI", Arial, sans-serif }
+    main { width: min(960px, 100%); margin: 0 auto; padding: 28px 24px 48px }
+    h1, h2 { color: var(--navy) }
+    h1 { margin: 4px 0; font-size: 28px }
+    h2 { margin: 0; font-size: 17px }
+    .eyebrow { color: var(--orange); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase }
+    .intro { margin: 0 0 22px; color: var(--muted); font-size: 13px; font-weight: 600 }
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
+    .settings-card { padding: 22px; border: 1px solid var(--line); border-radius: 15px; background: #fff; box-shadow: 0 8px 25px #2024470b }
+    .settings-card > p { margin: 8px 0 18px; color: var(--muted); font-size: 12px }
+    .field { display: grid; gap: 6px; margin: 14px 0 }
+    label { color: #4c5266; font-size: 12px; font-weight: 700 }
+    input { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #dce1ed; border-radius: 8px; background: #fbfcff; color: var(--ink); font: inherit }
+    input:focus { border-color: #6675d7; outline: 0; box-shadow: 0 0 0 3px #6675d71c }
+    input[readonly] { background: #f1f3f8; color: var(--muted) }
+    button { min-height: 40px; padding: 9px 14px; border: 0; border-radius: 8px; background: var(--orange); color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer }
+    button:disabled { cursor: wait; opacity: .65 }
+    .hint { margin: 0; padding: 11px 12px; border-radius: 9px; background: #fff5e9; color: #795326; font-size: 11px }
+    .status { min-height: 1.5em; margin: 12px 0 0; color: #16804f; font-size: 12px; font-weight: 700 }
+    .status.error { color: #b93820 }
+    [hidden] { display: none !important }
+    @media(max-width:760px) {
+      main { padding: 22px 16px 36px }
+      .settings-grid { grid-template-columns: 1fr }
+    }
+  </style>
+</head>
+
+<body>
+  <p id="authLoading" role="status">Checking your account…</p>
+  <main id="accountContent" hidden>
+    <div class="eyebrow">Profile &amp; security</div>
+    <h1>Account Settings</h1>
+    <p class="intro">Manage your profile username and password.</p>
+    <p class="intro">Signed in as <strong id="accountIdentity"></strong> · Email: <strong id="accountEmail"></strong></p>
+
+    <div class="settings-grid">
+      <section class="settings-card">
+        <h2>Change username</h2>
+        <p>Your username is separate from the email linked to your account.</p>
+        <form id="usernameForm">
+          <div class="field">
+            <label for="currentUsername">Current username</label>
+            <input id="currentUsername" type="text" readonly>
+          </div>
+          <div class="field">
+            <label for="newUsername">New username</label>
+            <input id="newUsername" type="text" autocomplete="nickname" required>
+          </div>
+          <p class="hint">Updating your username will not change your linked email or sign-in address.</p>
+          <button id="saveUsernameButton" type="submit">Update username</button>
+          <p class="status" id="usernameStatus" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="settings-card">
+        <h2>Change password</h2>
+        <p>Confirm your current password before choosing a new one.</p>
+        <form id="passwordForm">
+          <div class="field">
+            <label for="passwordCurrentPassword">Current password</label>
+            <input id="passwordCurrentPassword" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field">
+            <label for="newPassword">New password</label>
+            <input id="newPassword" type="password" minlength="6" autocomplete="new-password" required>
+          </div>
+          <div class="field">
+            <label for="confirmPassword">Confirm new password</label>
+            <input id="confirmPassword" type="password" minlength="6" autocomplete="new-password" required>
+          </div>
+          <button id="savePasswordButton" type="submit">Update password</button>
+          <p class="status" id="passwordStatus" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD1FVjJgPYW9xSuX1k2BEQ8fSQlf_7i7ec",
+      authDomain: "acs-leads-78116.firebaseapp.com",
+      projectId: "acs-leads-78116",
+      storageBucket: "acs-leads-78116.firebasestorage.app",
+      messagingSenderId: "834891276513",
+      appId: "1:834891276513:web:3af738b4af3fc0e4f0d7a0",
+      measurementId: "G-2MSL0WJZLD"
+    };
+    const $ = id => document.getElementById(id);
+    let firebaseSdk, auth, db, profile;
+
+    function setStatus(id, message, isError = false) {
+      $(id).textContent = message;
+      $(id).classList.toggle("error", isError);
+    }
+
+    function getAuthErrorMessage(error) {
+      if (["auth/wrong-password", "auth/invalid-credential"].includes(error.code)) return "The current password is incorrect.";
+      if (["auth/email-already-in-use", "auth/credential-already-in-use"].includes(error.code)) return "That username is already in use.";
+      if (error.code === "auth/weak-password") return "Choose a stronger password with at least 6 characters.";
+      if (error.code === "auth/requires-recent-login") return "Please sign in again and retry this change.";
+      return error.message || "The account change could not be completed.";
+    }
+
+    async function reauthenticate(currentPassword) {
+      const user = auth.currentUser;
+      if (!user || !user.email) throw new Error("This account does not have an email/password sign-in.");
+      const credential = firebaseSdk.EmailAuthProvider.credential(user.email, currentPassword);
+      await firebaseSdk.reauthenticateWithCredential(user, credential);
+      return user;
+    }
+
+    async function initializeAccountSettings() {
+      try {
+        $("authLoading").textContent = "Connecting to Firebase…";
+        const [appSdk, authSdk, firestoreSdk] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js")
+        ]);
+        firebaseSdk = { ...appSdk, ...authSdk, ...firestoreSdk };
+        const app = firebaseSdk.getApps().length ? firebaseSdk.getApp() : firebaseSdk.initializeApp(FIREBASE_CONFIG);
+        auth = firebaseSdk.getAuth(app);
+        db = firebaseSdk.getFirestore(app);
+        $("authLoading").textContent = "Checking your sign-in…";
+        firebaseSdk.onAuthStateChanged(auth, async user => {
+          if (!user) {
+            window.location.replace("login.html");
+            return;
+          }
+          $("logoutButton").hidden = false;
+          try {
+            $("authLoading").textContent = "Loading your account profile…";
+            const profileSnapshot = await firebaseSdk.getDoc(firebaseSdk.doc(db, "users", user.uid));
+            if (!profileSnapshot.exists()) throw new Error("Your account profile is unavailable. Open the dashboard or contact an administrator.");
+            profile = profileSnapshot.data();
+            $("registerUserButton").hidden = profile.role !== "admin";
+            $("accountIdentity").textContent = profile.displayName || profile.username || user.email || "User";
+            $("accountEmail").textContent = user.email || "Not available";
+            $("currentUsername").value = profile.username || "Not set";
+            $("newUsername").value = profile.username || "";
+            $("authLoading").hidden = true;
+            $("accountContent").hidden = false;
+          } catch (error) {
+            console.error("Could not load account profile:", error);
+            $("authLoading").textContent = error.message;
+          }
+        }, error => {
+          console.error("Could not verify sign-in:", error);
+          $("authLoading").textContent = `Could not verify sign-in: ${error.message}`;
+        });
+      } catch (error) {
+        console.error("Could not initialize account settings:", error);
+        $("authLoading").textContent = `Could not load account settings: ${error.message}`;
+      }
+    }
+
+    $("usernameForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const username = $("newUsername").value.trim();
+      if (!username) {
+        setStatus("usernameStatus", "Enter a username.", true);
+        $("newUsername").focus();
+        return;
+      }
+      const user = auth.currentUser;
+      if (!user) {
+        setStatus("usernameStatus", "You are not signed in. Please sign in again.", true);
+        return;
+      }
+      $("saveUsernameButton").disabled = true;
+      setStatus("usernameStatus", "Updating username…");
+      try {
+        await firebaseSdk.setDoc(firebaseSdk.doc(db, "users", user.uid), {
+          username,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        profile = { ...profile, username };
+        $("currentUsername").value = username;
+        $("newUsername").value = username;
+        setStatus("usernameStatus", "Username updated. Your linked email and sign-in address are unchanged.");
+      } catch (error) {
+        console.error("Could not update username:", error);
+        setStatus("usernameStatus", getAuthErrorMessage(error), true);
+      } finally {
+        $("saveUsernameButton").disabled = false;
+      }
+    });
+
+    $("passwordForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const newPassword = $("newPassword").value;
+      if (newPassword !== $("confirmPassword").value) {
+        setStatus("passwordStatus", "The new passwords do not match.", true);
+        $("confirmPassword").focus();
+        return;
+      }
+      $("savePasswordButton").disabled = true;
+      setStatus("passwordStatus", "Verifying your password…");
+      try {
+        const user = await reauthenticate($("passwordCurrentPassword").value);
+        await firebaseSdk.updatePassword(user, newPassword);
+        $("passwordForm").reset();
+        setStatus("passwordStatus", "Password updated successfully.");
+      } catch (error) {
+        console.error("Could not update password:", error);
+        setStatus("passwordStatus", getAuthErrorMessage(error), true);
+      } finally {
+        $("passwordCurrentPassword").value = "";
+        $("savePasswordButton").disabled = false;
+      }
+    });
+
+    $("logoutButton").addEventListener("click", async () => {
+      try {
+        await firebaseSdk.signOut(auth);
+      } catch (error) {
+        console.error("Could not sign out:", error);
+        if ($("accountContent").hidden) {
+          $("authLoading").textContent = `Could not sign out: ${error.message}`;
+        } else {
+          setStatus("usernameStatus", `Could not sign out: ${error.message}`, true);
+        }
+      }
+    });
+
+    initializeAccountSettings();
+  </script>
+</body>
+
+</html>
