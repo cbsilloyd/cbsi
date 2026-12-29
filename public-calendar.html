@@ -1,9 +1,16 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Clasen Calendar</title>
+  <link rel="icon" type="image/png" href="img/k.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app-navigation.css">
+  <script src="app-navigation.js" defer></script>
   <style>
     :root {
       --navy: #202447;
@@ -15,56 +22,295 @@
       --page: #f5f6fa
     }
 
-    * { box-sizing: border-box }
-    body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 Arial, sans-serif }
-    header { display: flex; align-items: center; gap: 20px; padding: 18px max(20px, calc((100% - 1220px)/2)); background: var(--navy); color: #fff }
-    header img { width: 170px; max-width: 40vw; height: auto }
-    header h1 { margin: 0; font-size: 24px }
-    header p { margin: 2px 0 0; color: #d9dbea }
-    main { max-width: 1220px; margin: 26px auto; padding: 0 20px 40px }
-    .panel { padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 8px 26px #2024470c }
-    .toolbar, .controls, .view-toggle { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
-    .toolbar { justify-content: space-between; margin-bottom: 16px }
-    .view-toggle { padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: #f5f6fa }
-    button { border: 0; border-radius: 8px; padding: 9px 13px; background: var(--navy); color: #fff; font: inherit; font-weight: 700; cursor: pointer }
-    button:hover { filter: brightness(1.08) }
-    .view-toggle button { padding: 7px 12px; background: transparent; color: var(--muted) }
-    .view-toggle button[aria-pressed="true"] { background: var(--navy); color: #fff }
-    .period-title { min-width: 180px; text-align: center; color: var(--navy); font-size: 17px }
-    .controls { justify-content: center }
-    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px }
-    .weekday { padding: 8px 4px; color: var(--muted); font-size: 12px; font-weight: 700; text-align: center }
-    .calendar-day { min-width: 0; min-height: 112px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); text-align: left; vertical-align: top }
-    .calendar-day:hover { background: #fff8f3 }
-    .calendar-day.muted { background: #f8f9fc; color: #a1a5b2 }
-    .calendar-day.selected { border: 2px solid var(--orange); padding: 7px }
-    .day-number { display: block; margin-bottom: 5px; font-weight: 700 }
-    .event-chip { display: block; overflow: hidden; margin-top: 4px; padding: 3px 5px; border-radius: 5px; background: #fff0e6; color: #79401f; font-size: 11px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap }
-    .more-events { display: block; margin-top: 4px; color: var(--muted); font-size: 10px }
-    .selected-day { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line) }
-    .selected-day h2 { margin: 0 0 12px; color: var(--navy); font-size: 18px }
-    .event-list { display: grid; gap: 9px }
-    .event-item { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff }
-    .event-time { color: var(--orange); font-weight: 700 }
-    .event-item h3 { margin: 0; font-size: 15px }
-    .event-item p { margin: 3px 0 0; color: var(--muted); font-size: 13px }
-    .status { min-height: 22px; margin: 12px 0 0; color: var(--muted); font-size: 13px }
-    .empty { padding: 18px; border: 1px dashed var(--line); border-radius: 9px; color: var(--muted); text-align: center }
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 15px/1.5 Montserrat, "Segoe UI", Arial, sans-serif
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 18px max(20px, calc((100% - 1220px)/2));
+      background: var(--navy);
+      color: #fff
+    }
+
+    header img {
+      width: 170px;
+      max-width: 40vw;
+      height: auto
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px
+    }
+
+    header p {
+      margin: 2px 0 0;
+      color: #d9dbea
+    }
+
+    main {
+      max-width: 1220px;
+      margin: 26px auto;
+      padding: 0 20px 40px
+    }
+
+    .panel {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 8px 26px #2024470c
+    }
+
+    .toolbar,
+    .controls,
+    .view-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .toolbar {
+      justify-content: space-between;
+      margin-bottom: 16px
+    }
+
+    .view-toggle {
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f5f6fa
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 13px;
+      background: var(--navy);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    button:hover {
+      filter: brightness(1.08)
+    }
+
+    .view-toggle button {
+      padding: 7px 12px;
+      background: transparent;
+      color: var(--muted)
+    }
+
+    .view-toggle button[aria-pressed="true"] {
+      background: var(--navy);
+      color: #fff
+    }
+
+    .period-title {
+      min-width: 180px;
+      text-align: center;
+      color: var(--navy);
+      font-size: 17px
+    }
+
+    .controls {
+      justify-content: center
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px
+    }
+
+    .weekday {
+      padding: 8px 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center
+    }
+
+    .calendar-day {
+      min-width: 0;
+      min-height: 112px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      vertical-align: top
+    }
+
+    .calendar-day:hover {
+      background: #fff8f3
+    }
+
+    .calendar-day.muted {
+      background: #f8f9fc;
+      color: #a1a5b2
+    }
+
+    .calendar-day.selected {
+      border: 2px solid var(--orange);
+      padding: 7px
+    }
+
+    .day-number {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 700
+    }
+
+    .event-chip {
+      display: block;
+      overflow: hidden;
+      margin-top: 4px;
+      padding: 3px 5px;
+      border-radius: 5px;
+      background: #fff0e6;
+      color: #79401f;
+      font-size: 11px;
+      line-height: 1.3;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .more-events {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 10px
+    }
+
+    .selected-day {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line)
+    }
+
+    .selected-day h2 {
+      margin: 0 0 12px;
+      color: var(--navy);
+      font-size: 18px
+    }
+
+    .event-list {
+      display: grid;
+      gap: 9px
+    }
+
+    .event-item {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff
+    }
+
+    .event-time {
+      color: var(--orange);
+      font-weight: 700
+    }
+
+    .event-item h3 {
+      margin: 0;
+      font-size: 15px
+    }
+
+    .event-item p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .status {
+      min-height: 22px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .empty {
+      padding: 18px;
+      border: 1px dashed var(--line);
+      border-radius: 9px;
+      color: var(--muted);
+      text-align: center
+    }
+
     @media(max-width:720px) {
-      header { align-items: flex-start; flex-direction: column; gap: 10px }
-      header img { width: 145px }
-      main { margin: 14px auto; padding: 0 10px 24px }
-      .panel { padding: 12px }
-      .toolbar { align-items: flex-start }
-      .calendar-grid { gap: 3px }
-      .weekday { padding: 5px 1px; font-size: 10px }
-      .calendar-day { min-height: 74px; padding: 4px; font-size: 12px }
-      .calendar-day.selected { padding: 3px }
-      .event-chip { padding: 2px; font-size: 9px }
-      .event-item { grid-template-columns: 1fr; gap: 3px }
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px
+      }
+
+      header img {
+        width: 145px
+      }
+
+      main {
+        margin: 14px auto;
+        padding: 0 10px 24px
+      }
+
+      .panel {
+        padding: 12px
+      }
+
+      .toolbar {
+        align-items: flex-start
+      }
+
+      .calendar-grid {
+        gap: 3px
+      }
+
+      .weekday {
+        padding: 5px 1px;
+        font-size: 10px
+      }
+
+      .calendar-day {
+        min-height: 74px;
+        padding: 4px;
+        font-size: 12px
+      }
+
+      .calendar-day.selected {
+        padding: 3px
+      }
+
+      .event-chip {
+        padding: 2px;
+        font-size: 9px
+      }
+
+      .event-item {
+        grid-template-columns: 1fr;
+        gap: 3px
+      }
     }
   </style>
 </head>
+
 <body>
   <header>
     <img src="img/cbsilogow.png" alt="Clasen Business Solutions">
@@ -130,10 +376,16 @@
     function eventsForDate(date) {
       return activeItineraries()
         .filter(item => item.date === date)
-        .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+        .sort((a, b) => (a.startTime || a.time || "").localeCompare(b.startTime || b.time || ""));
+    }
+    function itineraryTimeRange(item) {
+      const startTime = item.startTime || item.time || "";
+      const endTime = item.endTime || "";
+      return startTime && endTime ? `${startTime}–${endTime}` : startTime || endTime;
     }
     function eventLabel(item) {
-      return `${item.time ? `${item.time} ` : ""}${item.title || "Itinerary"}`;
+      const timeRange = itineraryTimeRange(item);
+      return `${timeRange ? `${timeRange} ` : ""}${item.title || "Itinerary"}`;
     }
     function renderSelectedDay() {
       const date = new Date(`${selectedDate}T00:00:00`);
@@ -141,7 +393,7 @@
       $("selectedDayHeading").textContent = `${formalDate(date)} · ${events.length} ${events.length === 1 ? "itinerary" : "itineraries"}`;
       $("selectedDayEvents").innerHTML = events.length
         ? events.map(item => `<article class="event-item">
-            <div class="event-time">${escapeHtml(item.time || "Time not set")}</div>
+            <div class="event-time">${escapeHtml(itineraryTimeRange(item) || "Time not set")}</div>
             <div><h3>${escapeHtml(item.title || "Itinerary")}</h3>
               <p>Sales Person: ${escapeHtml(item.ownerName || "Unassigned")}</p>
             </div>
@@ -252,4 +504,5 @@
     initializePublicCalendar();
   </script>
 </body>
+
 </html>
