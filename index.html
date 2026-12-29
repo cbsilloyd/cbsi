@@ -4,7 +4,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CBSI Sales Website</title>
+  <title>Sales Dashboard · CBSI</title>
+  <link rel="icon" type="image/png" href="img/k.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app-navigation.css">
+  <script src="app-navigation.js" defer></script>
   <style>
     :root {
       --navy: #202447;
@@ -24,7 +30,7 @@
       margin: 0;
       background: var(--bg);
       color: var(--ink);
-      font: 15px/1.5 Inter, Segoe UI, Arial, sans-serif
+      font: 15px/1.5 Montserrat, "Segoe UI", Arial, sans-serif
     }
 
     header {
@@ -78,16 +84,16 @@
     }
 
     main {
-      max-width: 1180px;
-      margin: 26px auto;
-      padding: 0 20px 50px
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 22px 24px 48px
     }
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 20px
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px
     }
 
     .stat,
@@ -99,7 +105,7 @@
     }
 
     .stat {
-      padding: 16px 18px
+      padding: 18px
     }
 
     .stat span {
@@ -111,20 +117,21 @@
 
     .stat strong {
       display: block;
-      font-size: 25px;
-      margin-top: 3px;
+      font-size: 27px;
+      line-height: 1.15;
+      margin-top: 5px;
       color: var(--navy)
     }
 
     .panel {
-      padding: 22px;
-      margin-bottom: 20px
+      padding: 21px;
+      margin-bottom: 18px
     }
 
     .panel {
       border-color: #e2e6f3;
-      border-radius: 17px;
-      box-shadow: 0 12px 32px #2024470c, 0 2px 6px #20244708
+      border-radius: 16px;
+      box-shadow: 0 10px 28px #2024470a, 0 2px 5px #20244705
     }
 
     .panel h2 {
@@ -272,6 +279,71 @@
       background: var(--navy);
       color: #fff;
       box-shadow: 0 3px 8px #20244726
+    }
+
+    .pipeline-type-tabs {
+      display: flex;
+      gap: 7px;
+      margin: 0 0 12px;
+      padding: 4px;
+      overflow-x: auto;
+      border: 1px solid #e5e9f2;
+      border-radius: 12px;
+      background: #f6f7fb
+    }
+
+    .pipeline-type-tab {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 8px 15px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: #62697d;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap
+    }
+
+    .pipeline-type-tab[aria-selected="true"] {
+      border-color: #e4e8f1;
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 2px 7px #20244712
+    }
+
+    .pipeline-tab-count {
+      display: inline-grid;
+      min-width: 23px;
+      height: 23px;
+      place-items: center;
+      padding: 0 5px;
+      border-radius: 7px;
+      background: #edf0f7;
+      color: #525b72;
+      font-size: 11px;
+      font-weight: 800
+    }
+
+    .pipeline-type-tab[aria-selected="true"] .pipeline-tab-count {
+      background: #eaf0ff;
+      color: #466ce0
+    }
+
+    #pipelinePanel[data-pipeline-type="software"] .services-column,
+    #pipelinePanel[data-pipeline-type="services"] .software-column {
+      display: none
+    }
+
+    #pipelinePanel[data-pipeline-type="software"] .pipeline-table {
+      min-width: 1885px
+    }
+
+    #pipelinePanel[data-pipeline-type="services"] .pipeline-table {
+      min-width: 1925px
     }
 
     #listView[hidden],
@@ -803,28 +875,6 @@
       margin: 0 0 16px
     }
 
-    .dashboard-nav {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin: 0 0 18px
-    }
-
-    .dashboard-nav a {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 40px;
-      padding: 10px 15px;
-      border-radius: 8px;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.2;
-      text-decoration: none;
-      white-space: nowrap
-    }
-
     .calendar-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -922,48 +972,524 @@
 
     .month-sales-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 7px;
-      margin-top: 12px
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: end;
+      gap: 8px;
+      min-height: 178px;
+      padding: 15px 5px 0;
+      border-bottom: 1px solid var(--line)
     }
 
     .month-sales-cell {
-      padding: 10px 6px;
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      background: #fff;
+      position: relative;
+      display: flex;
+      min-width: 0;
+      height: 148px;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      padding: 0 2px;
+      border: 0;
+      background: transparent;
       color: var(--ink);
-      text-align: center
+      cursor: pointer
     }
 
-    .month-sales-cell[aria-pressed="true"] {
-      border-color: var(--orange);
-      box-shadow: inset 0 0 0 1px var(--orange)
+    .month-sales-cell:focus-visible {
+      outline: 2px solid var(--orange);
+      outline-offset: 3px;
+      border-radius: 5px
     }
 
-    .month-sales-cell span,
-    .month-sales-cell strong {
-      display: block
+    .month-sales-cell .sales-bar {
+      display: block;
+      width: min(26px, 75%);
+      min-height: 4px;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #8975ed, #6552d9);
+      transition: height .2s ease, background .2s ease
     }
 
-    .month-sales-cell span {
+    .month-sales-cell[aria-pressed="true"] .sales-bar {
+      background: linear-gradient(180deg, #f39d6d, #e56c35)
+    }
+
+    .month-sales-cell .month-label {
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.2
+    }
+
+    .month-sales-cell .month-value {
+      position: absolute;
+      bottom: calc(var(--bar-height, 4px) + 24px);
+      max-width: 100%;
+      overflow: hidden;
+      color: var(--ink);
+      font-size: 9px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .dashboard-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin: 7px 0 24px;
+      font-weight: 700
+    }
+
+    .dashboard-title h1 {
+      margin: 5px 0 3px;
+      color: var(--navy);
+      font-size: clamp(25px, 3vw, 32px);
+      letter-spacing: -.7px
+    }
+
+    .page-eyebrow {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .11em;
+      text-transform: uppercase
+    }
+
+    .dashboard-title > p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700
+    }
+
+    .dashboard-session {
+      display: grid;
+      justify-items: end;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .dashboard-session strong {
+      color: var(--navy);
+      font-size: 13px
+    }
+
+    .dashboard-session time {
+      font-size: 11px;
+      font-weight: 700
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, .85fr) minmax(0, .85fr) minmax(0, 1.5fr);
+      gap: 16px
+    }
+
+    .dashboard-grid .panel {
+      min-width: 0;
+      margin-bottom: 0
+    }
+
+    .upcoming-panel {
+      grid-column: span 2
+    }
+
+    #salesDashboard {
+      font-weight: 700
+    }
+
+    .stats .stat {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 14px;
+      padding: 20px;
+      border: 1px solid #e9ecf4;
+      border-radius: 15px;
+      background: #fff;
+      box-shadow: 0 5px 18px #20244708
+    }
+
+    .stat-icon,
+    .widget-icon {
+      display: grid !important;
+      flex: 0 0 62px;
+      width: 62px;
+      height: 62px;
+      place-items: center;
+      border-radius: 18px;
+      font-size: 28px;
+      font-weight: 900
+    }
+
+    .dashboard-icon {
+      display: block;
+      width: 34px;
+      height: 34px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.9
+    }
+
+    .stat-blue .stat-icon,
+    .widget-icon.blue { color: #466ce0; background: #edf2ff }
+    .stat-green .stat-icon { color: #168c5d; background: #e8f8f0 }
+    .stat-orange .stat-icon { color: #de7d25; background: #fff3e5 }
+    .stat-purple .stat-icon,
+    .widget-icon.violet { color: #705bd4; background: #f0edff }
+    .widget-icon.cyan { color: #1897a1; background: #e6f8f8 }
+
+    .stat-content {
+      min-width: 0;
+      flex: 1
+    }
+
+    .stats .stat-content > span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.4
+    }
+
+    .stats .stat-content > strong {
+      overflow: hidden;
+      color: var(--navy);
+      font-size: 27px;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .stat-content small {
+      display: block;
+      margin-top: 4px;
+      color: #9299aa;
+      font-size: 10px;
+      font-weight: 700
+    }
+
+    .widget-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 17px
+    }
+
+    .widget-heading > div:first-child {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 11px
+    }
+
+    .widget-heading h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 16px;
+      font-weight: 800
+    }
+
+    .widget-heading p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700
+    }
+
+    .widget-heading .widget-icon {
+      flex-basis: 58px;
+      width: 58px;
+      height: 58px;
+      border-radius: 16px
+    }
+
+    .widget-heading .dashboard-icon {
+      width: 31px;
+      height: 31px
+    }
+
+    .panel-link {
+      flex: 0 0 auto;
+      color: #526fd0;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none
+    }
+
+    .panel-link:hover { text-decoration: underline }
+
+    .pipeline-overview {
+      display: grid;
+      grid-template-columns: minmax(88px, .9fr) minmax(100px, 1fr);
+      align-items: center;
+      gap: 10px;
+      min-height: 150px
+    }
+
+    .pipeline-donut {
+      display: grid;
+      width: 126px;
+      max-width: 100%;
+      aspect-ratio: 1;
+      place-items: center;
+      justify-self: center;
+      border-radius: 50%;
+      background: conic-gradient(#20a774 0 0%, #e9edf5 0 100%);
+      position: relative
+    }
+
+    .pipeline-donut::before {
+      position: absolute;
+      width: 72%;
+      height: 72%;
+      border-radius: 50%;
+      background: #fff;
+      content: ""
+    }
+
+    .pipeline-donut-center {
+      position: relative;
+      display: grid;
+      justify-items: center
+    }
+
+    .pipeline-donut-center strong {
+      color: var(--navy);
+      font-size: 26px;
+      line-height: 1.1
+    }
+
+    .pipeline-donut-center span {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10px
+    }
+
+    .pipeline-legend {
+      display: grid;
+      gap: 13px
+    }
+
+    .pipeline-legend > div,
+    .legend-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px
+    }
+
+    .pipeline-legend > div > strong {
+      color: var(--navy);
+      font-size: 12px
+    }
+
+    .legend-label {
+      justify-content: flex-start;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 8px;
+      border-radius: 50%
+    }
+
+    .legend-dot.green { background: #20a774 }
+    .legend-dot.orange { background: #f1a247 }
+    .legend-dot.red { background: #e76d6d }
+
+    .month-picker {
+      display: grid;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 10px
+    }
+
+    .month-picker input {
+      width: 126px;
+      min-height: 32px;
+      padding: 4px 7px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      color: var(--ink);
+      font-size: 11px
+    }
+
+    .selected-month-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
       color: var(--muted);
       font-size: 11px
     }
 
-    .month-sales-cell strong {
-      margin-top: 3px;
-      font-size: 13px
+    .selected-month-summary strong {
+      color: var(--navy);
+      font-size: 19px
     }
 
-    .dashboard-panels {
+    .chart-caption {
+      min-height: 14px;
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+      text-align: right
+    }
+
+    .todo-summary {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      margin: 1px 0 13px;
+      color: var(--muted);
+      font-size: 11px
+    }
+
+    .todo-summary strong {
+      color: var(--navy);
+      font-size: 21px
+    }
+
+    .dashboard-task-list {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px
+      gap: 8px;
+      max-height: 238px;
+      overflow: auto
     }
 
-    .dashboard-panels .panel {
-      margin-bottom: 0
+    .dashboard-task {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 11px;
+      border: 1px solid #edf0f6;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: none;
+      overflow-wrap: anywhere
+    }
+
+    #dashboardTaskList {
+      display: grid;
+      gap: 10px
+    }
+
+    .dashboard-task input[type="checkbox"] {
+      flex: 0 0 16px;
+      width: 16px;
+      height: 16px;
+      margin: 2px 0 0;
+      accent-color: var(--orange);
+      cursor: pointer
+    }
+
+    .dashboard-task input[type="checkbox"]:checked + .dashboard-task-content > p {
+      color: var(--muted);
+      text-decoration: line-through
+    }
+
+    .dashboard-task-content {
+      min-width: 0;
+      flex: 1
+    }
+
+    .dashboard-task-content > p {
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700
+    }
+
+    .dashboard-task p {
+      margin: 0;
+      white-space: pre-wrap
+    }
+
+    .dashboard-task small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11px
+    }
+
+    .itinerary-count {
+      margin: -6px 0 11px;
+      color: var(--muted);
+      font-size: 11px
+    }
+
+    .dashboard-itinerary-list {
+      display: grid;
+      gap: 9px;
+      max-height: 265px;
+      overflow: auto
+    }
+
+    .dashboard-itinerary-item {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      align-items: center;
+      gap: 11px;
+      padding: 10px;
+      border: 1px solid #edf0f6;
+      border-radius: 10px
+    }
+
+    .itinerary-date-badge {
+      display: grid;
+      min-height: 46px;
+      place-content: center;
+      border-radius: 9px;
+      background: #edf2ff;
+      color: #526fd0;
+      text-align: center
+    }
+
+    .itinerary-date-badge strong {
+      font-size: 16px;
+      line-height: 1
+    }
+
+    .itinerary-date-badge span {
+      margin-top: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase
+    }
+
+    .dashboard-itinerary-item h3 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 12px;
+      overflow-wrap: anywhere
+    }
+
+    .dashboard-itinerary-item p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 10px
+    }
+
+    .dashboard-empty {
+      margin: 8px 0;
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .itinerary-view {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 18px
     }
 
     .report-controls {
@@ -983,9 +1509,72 @@
       display: none !important
     }
 
+    @media(max-width:1100px) {
+      .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+      }
+
+      .sales-performance-panel,
+      .upcoming-panel {
+        grid-column: span 2
+      }
+
+      .itinerary-view {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
     @media(max-width:700px) {
-      .dashboard-panels {
-        grid-template-columns: 1fr
+      main {
+        padding: 18px 16px 35px
+      }
+
+      .dashboard-topbar {
+        align-items: flex-start;
+        margin-bottom: 18px
+      }
+
+      .dashboard-session {
+        text-align: right
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px
+      }
+
+      .stats .stat {
+        padding: 13px;
+        gap: 10px
+      }
+
+      .stat-icon {
+        flex-basis: 52px;
+        width: 52px;
+        height: 52px
+      }
+
+      .stat-icon .dashboard-icon {
+        width: 30px;
+        height: 30px
+      }
+
+      .stats .stat-content > strong {
+        font-size: 21px
+      }
+
+      .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px
+      }
+
+      .sales-performance-panel,
+      .upcoming-panel {
+        grid-column: auto
+      }
+
+      .panel {
+        padding: 16px
       }
 
       .calendar-day {
@@ -995,7 +1584,9 @@
       }
 
       .month-sales-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr))
+        gap: 2px;
+        padding-right: 0;
+        padding-left: 0
       }
     }
 
@@ -1133,50 +1724,222 @@
 </head>
 
 <body>
-  <header>
-    <div class="brand-logos" aria-label="Clasen Business Solutions and AccountingSuite">
-      <img class="clasen-logo" src="img/cbsilogow.png" alt="Clasen Business Solutions">
-      <!--<img class="acs-logo" src="img/acslogo.png" alt="AccountingSuite">-->
-    </div>
-
-    <div class="eyebrow">Clasen Business Solutions Inc.</div>
-    <h1>CBSI Sales Website</h1>
-    <p>Manage your sales pipeline, itineraries, monthly results, and lead outreach.</p>
-  </header>
   <p id="authLoading" class="auth-loading" role="status">Loading tracker…</p>
   <main id="appContent" hidden>
-    <div class="account-toolbar">
-      <div class="account-identity">
-        <strong id="userIdentity"></strong>
+    <div class="dashboard-topbar">
+      <div class="dashboard-title">
+        <span class="page-eyebrow">Sales workspace</span>
+        <h1 id="dashboardPageTitle">Dashboard</h1>
         <p id="welcomeGreeting">Good day</p>
       </div>
-      <p class="sync-status" id="syncStatus" role="status" aria-live="polite" hidden></p>
-      <button class="light" type="button" id="logoutButton" hidden>Sign out</button>
+      <div class="dashboard-session">
+        <strong id="userIdentity"></strong>
+        <time id="dashboardToday"></time>
+        <p class="sync-status" id="syncStatus" role="status" aria-live="polite" hidden></p>
+      </div>
     </div>
-
-    <nav class="dashboard-nav" aria-label="Dashboard navigation">
-      <button class="secondary" type="button"
-        onclick="document.getElementById('salesDashboard').scrollIntoView({behavior:'smooth'})">Sales Dashboard</button>
-      <a class="secondary" href="proposal-report.html">Proposal Report</a>
-      <button class="light" type="button"
-        onclick="document.getElementById('reportsPanel').scrollIntoView({behavior:'smooth'})">Generate Reports</button>
-      <button class="secondary" type="button"
-        onclick="document.getElementById('leadReportsPanel').scrollIntoView({behavior:'smooth'})">Lead Reports</button>
-      <a class="secondary" href="public-calendar.html" target="_blank" rel="noopener">View Clasen Calendar</a>
-      <a class="secondary" href="school-tracker.html">Lead Outreach Tracker</a>
-      <a class="primary dashboard-link admin-only" id="registerUserButton" href="register-user.html" hidden>Register
-        User</a>
-    </nav>
 
     <section id="salesDashboard">
       <div class="stats" aria-label="Sales summary">
-        <div class="stat"><span>Companies Handled</span><strong id="salesCompanyCount">0</strong></div>
-        <div class="stat"><span>Closed Deals</span><strong id="closedDealCount">0</strong></div>
-        <div class="stat"><span>Under Negotiation</span><strong id="negotiationCount">0</strong></div>
-        <div class="stat"><span>Monthly Sales</span><strong id="monthlySalesTotal">₱0</strong></div>
+        <div class="stat stat-blue">
+          <span class="stat-icon" aria-hidden="true"><svg class="dashboard-icon" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2"></rect><path d="M8 8h2m4 0h2M8 12h2m4 0h2M8 16h8"></path></svg></span>
+          <div class="stat-content"><span>Companies handled</span><strong id="salesCompanyCount">0</strong><small>Active pipeline records</small></div>
+        </div>
+        <div class="stat stat-green">
+          <span class="stat-icon" aria-hidden="true"><svg class="dashboard-icon" viewBox="0 0 24 24"><path d="M20 11.2V12a8 8 0 1 1-4.7-7.3"></path><path d="m8.5 11.5 2.2 2.2L20.5 4"></path></svg></span>
+          <div class="stat-content"><span>Closed deals</span><strong id="closedDealCount">0</strong><small>Successfully closed</small></div>
+        </div>
+        <div class="stat stat-orange">
+          <span class="stat-icon" aria-hidden="true"><svg class="dashboard-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5l3 2"></path></svg></span>
+          <div class="stat-content"><span>Under negotiation</span><strong id="negotiationCount">0</strong><small>Currently in progress</small></div>
+        </div>
+        <div class="stat stat-purple">
+          <span class="stat-icon" aria-hidden="true"><svg class="dashboard-icon" viewBox="0 0 24 24"><path d="M7 20V4h5a4 4 0 1 1 0 8H7m0-4h10M7 15h10"></path></svg></span>
+          <div class="stat-content"><span>Monthly sales</span><strong id="monthlySalesTotal">₱0</strong><small>Closed deals this month</small></div>
+        </div>
       </div>
 
-      <div class="dashboard-panels">
+      <div class="dashboard-grid">
+        <section class="panel pipeline-overview-panel software-overview-panel">
+          <div class="widget-heading">
+            <div><span class="widget-icon blue" aria-hidden="true"><svg class="dashboard-icon" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="13" rx="2"></rect><path d="M2 20h20M9 17l-1 3m7-3 1 3"></path></svg></span><div><h2>Software pipeline overview</h2><p>Software deal status</p></div></div>
+          </div>
+          <div class="pipeline-overview">
+            <div class="pipeline-donut" id="softwarePipelineDonut" role="img" aria-label="Software pipeline status chart">
+              <div class="pipeline-donut-center"><strong id="softwarePipelineOverviewTotal">0</strong><span>companies</span></div>
+            </div>
+            <div class="pipeline-legend">
+              <div><span class="legend-label"><i class="legend-dot green"></i>Closed deal</span><strong id="softwarePipelineClosedCount">0</strong></div>
+              <div><span class="legend-label"><i class="legend-dot orange"></i>Under negotiation</span><strong id="softwarePipelineNegotiationCount">0</strong></div>
+              <div><span class="legend-label"><i class="legend-dot red"></i>Lost deal</span><strong id="softwarePipelineLostCount">0</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel pipeline-overview-panel services-overview-panel">
+          <div class="widget-heading">
+            <div><span class="widget-icon cyan" aria-hidden="true"><svg class="dashboard-icon" viewBox="0 0 24 24"><path d="M3 8h18v12H3z"></path><path d="M8 8V5h8v3M3 13h18M10 13v2h4v-2"></path></svg></span><div><h2>Services pipeline overview</h2><p>Service deal status</p></div></div>
+          </div>
+          <div class="pipeline-overview">
+            <div class="pipeline-donut" id="servicesPipelineDonut" role="img" aria-label="Services pipeline status chart">
+              <div class="pipeline-donut-center"><strong id="servicesPipelineOverviewTotal">0</strong><span>companies</span></div>
+            </div>
+            <div class="pipeline-legend">
+              <div><span class="legend-label"><i class="legend-dot green"></i>Closed deal</span><strong id="servicesPipelineClosedCount">0</strong></div>
+              <div><span class="legend-label"><i class="legend-dot orange"></i>Under negotiation</span><strong id="servicesPipelineNegotiationCount">0</strong></div>
+              <div><span class="legend-label"><i class="legend-dot red"></i>Lost deal</span><strong id="servicesPipelineLostCount">0</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel sales-performance-panel">
+          <div class="widget-heading">
+            <div><span class="widget-icon violet" aria-hidden="true"><svg class="dashboard-icon" viewBox="0 0 24 24"><path d="M3 17 9 11l4 4 8-9"></path><path d="M15 6h6v6"></path></svg></span><div><h2>Sales performance</h2><p>Closed sales by month</p></div></div>
+            <label class="month-picker">Month<input id="salesMonthPicker" type="month"></label>
+          </div>
+          <div class="selected-month-summary">
+            <span>Total sales for selected month</span><strong id="selectedMonthSales">₱0</strong>
+          </div>
+          <div id="monthlySalesCalendar" class="month-sales-grid" aria-label="Monthly closed sales totals"></div>
+          <p id="monthlySalesBreakdown" class="chart-caption"></p>
+        </section>
+
+        <section class="panel todo-panel">
+          <div class="widget-heading">
+            <div><span class="widget-icon cyan" aria-hidden="true"><svg class="dashboard-icon" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2"></rect><path d="m7.5 9 1.5 1.5L12 7.5M14 9h3m-9 6 1.5 1.5L12 13.5M14 15h3"></path></svg></span><div><h2>My to-dos</h2><p>Pending actions across your workspace</p></div></div>
+            <a class="panel-link" href="task-checklist.html">View all</a>
+          </div>
+          <div class="todo-summary"><strong id="dashboardTaskCount">0</strong><span>open tasks</span></div>
+          <div id="dashboardTaskList" class="dashboard-task-list" aria-live="polite">Loading tasks…</div>
+        </section>
+
+        <section class="panel upcoming-panel">
+          <div class="widget-heading">
+            <div><span class="widget-icon blue" aria-hidden="true"><svg class="dashboard-icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"></rect><path d="M8 3v4m8-4v4M3.5 9h17"></path><circle cx="15.5" cy="15.5" r="3"></circle><path d="M15.5 14v1.7l1  .6"></path></svg></span><div><h2>Upcoming itineraries</h2><p>Your next scheduled sales activities</p></div></div>
+            <a class="panel-link" href="index.html#itineraryPanel">View all</a>
+          </div>
+          <p class="itinerary-count" id="dashboardItineraryCount"></p>
+          <div id="dashboardItineraryList" class="dashboard-itinerary-list" aria-live="polite">Loading itineraries…</div>
+        </section>
+      </div>
+    </section>
+
+      <section id="pipelinePanel">
+      <section class="panel" style="margin-top:18px">
+        <div class="toolbar">
+          <h2 id="pipelineHeading">All Sales Pipeline</h2>
+          <div class="filters">
+            <input id="salesPipelineSearch" type="search" aria-label="Search sales pipeline"
+              placeholder="Search company, salesperson, status...">
+            <button class="primary" id="addSalesRecordButton" type="button">Add Company</button>
+          </div>
+        </div>
+        <div class="pipeline-type-tabs" id="pipelineTypeTabs" role="tablist" aria-label="Filter pipeline by product or service">
+          <button class="pipeline-type-tab" id="allPipelineTab" type="button" role="tab" data-pipeline-type="all" aria-controls="salesPipelineTablePanel" aria-selected="true" tabindex="0">
+            All <span class="pipeline-tab-count" id="allPipelineCount">0</span>
+          </button>
+          <button class="pipeline-type-tab" id="softwarePipelineTab" type="button" role="tab" data-pipeline-type="software" aria-controls="salesPipelineTablePanel" aria-selected="false" tabindex="-1">
+            Software <span class="pipeline-tab-count" id="softwarePipelineCount">0</span>
+          </button>
+          <button class="pipeline-type-tab" id="servicesPipelineTab" type="button" role="tab" data-pipeline-type="services" aria-controls="salesPipelineTablePanel" aria-selected="false" tabindex="-1">
+            Services <span class="pipeline-tab-count" id="servicesPipelineCount">0</span>
+          </button>
+        </div>
+        <div class="table-wrap table-scroll" id="salesPipelineTablePanel" role="tabpanel" aria-labelledby="allPipelineTab" tabindex="0">
+          <table class="pipeline-table">
+            <colgroup>
+              <col style="width:190px">
+              <col style="width:125px">
+              <col style="width:155px">
+              <col style="width:150px">
+              <col style="width:85px">
+              <col style="width:145px">
+              <col style="width:145px">
+              <col style="width:145px">
+              <col class="software-column" style="width:220px">
+              <col class="services-column" style="width:260px">
+              <col style="width:140px">
+              <col style="width:235px">
+              <col style="width:150px">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Client Type</th>
+                <th>Sales Person</th>
+                <th>Deal Status</th>
+                <th>Days</th>
+                <th>Total Sales</th>
+                <th>Prepayments</th>
+                <th>Balance Due</th>
+                <th class="software-column">Products</th>
+                <th class="services-column">Services</th>
+                <th>Target Close</th>
+                <th>Lost Deal Reason</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="salesRows"></tbody>
+          </table>
+          <div class="empty" id="salesEmpty">No company sales records yet.</div>
+        </div>
+      </section>
+      </section>
+      <section class="panel" id="reportsPanel">
+        <div class="toolbar">
+          <h2>Sales Reports</h2>
+          <button class="secondary" id="exportSalesReport" type="button">Export Report CSV</button>
+        </div>
+        <div class="report-controls">
+          <div class="field"><label for="reportPeriod">Report period</label>
+            <select id="reportPeriod">
+              <option value="month">Monthly</option>
+              <option value="week">Weekly</option>
+            </select>
+          </div>
+          <div class="field"><label for="reportDate">Choose date</label><input id="reportDate" type="date"></div>
+          <div class="field"><label for="reportStatus">Deal status</label>
+            <select id="reportStatus">
+              <option value="">All statuses</option>
+              <option>Under Negotiation</option>
+              <option>Closed Deal</option>
+              <option>Lost Deal</option>
+            </select>
+          </div>
+          <div class="field admin-only" id="salesPersonFilterWrap" hidden><label for="salesPersonFilter">Sales
+              person</label>
+            <select id="salesPersonFilter">
+              <option value="">All sales people</option>
+            </select>
+          </div>
+          <button class="primary" id="generateReportButton" type="button">Generate Report</button>
+        </div>
+        <p class="footer-note" id="reportSummary"></p>
+        <div class="table-wrap table-scroll">
+          <table style="min-width:1850px">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Client Type</th>
+                <th>Sales Person</th>
+                <th>Status</th>
+                <th>Days</th>
+                <th>Total Sales</th>
+                <th>Prepayments</th>
+                <th>Balance Due</th>
+                <th>Products</th>
+                <th>Services</th>
+                <th>Target Close</th>
+                <th>Lost Deal Reason</th>
+              </tr>
+            </thead>
+            <tbody id="reportRows"></tbody>
+          </table>
+          <div class="empty" id="reportEmpty">Choose a period and generate a report.</div>
+        </div>
+      </section>
+
+      <section class="itinerary-view" id="itineraryPanel">
         <section class="panel">
           <div class="toolbar">
             <h2>Clasen Calendar</h2>
@@ -1198,70 +1961,7 @@
           </section>
           <p class="footer-note">Add an online meeting link to open the meeting directly from your itinerary.</p>
         </section>
-
         <section class="panel">
-          <div class="toolbar">
-            <h2>Monthly Sales Calendar</h2>
-            <label class="field">Month
-              <input id="salesMonthPicker" type="month">
-            </label>
-          </div>
-          <div class="stat"><span>Total sales for selected month</span><strong id="selectedMonthSales">₱0</strong></div>
-          <div id="monthlySalesCalendar" class="month-sales-grid" aria-label="Monthly closed sales totals"></div>
-          <div id="monthlySalesBreakdown" class="footer-note"></div>
-        </section>
-      </div>
-
-      <section class="panel" style="margin-top:18px">
-        <div class="toolbar">
-          <h2>Companies &amp; Sales Pipeline</h2>
-          <div class="filters">
-            <input id="salesPipelineSearch" type="search" aria-label="Search sales pipeline"
-              placeholder="Search company, salesperson, status...">
-            <button class="primary" id="addSalesRecordButton" type="button">Add Company</button>
-          </div>
-        </div>
-        <div class="table-wrap table-scroll">
-          <table class="pipeline-table">
-            <colgroup>
-              <col style="width:190px">
-              <col style="width:125px">
-              <col style="width:155px">
-              <col style="width:150px">
-              <col style="width:85px">
-              <col style="width:145px">
-              <col style="width:145px">
-              <col style="width:145px">
-              <col style="width:220px">
-              <col style="width:260px">
-              <col style="width:140px">
-              <col style="width:235px">
-              <col style="width:150px">
-            </colgroup>
-            <thead>
-              <tr>
-                <th>Company</th>
-                <th>Client Type</th>
-                <th>Sales Person</th>
-                <th>Deal Status</th>
-                <th>Days</th>
-                <th>Total Sales</th>
-                <th>Prepayments</th>
-                <th>Balance Due</th>
-                <th>Products</th>
-                <th>Services</th>
-                <th>Target Close</th>
-                <th>Lost Deal Reason</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="salesRows"></tbody>
-          </table>
-          <div class="empty" id="salesEmpty">No company sales records yet.</div>
-        </div>
-      </section>
-
-      <section class="panel">
         <div class="toolbar">
           <h2>Sales Itineraries</h2>
           <span id="itineraryEmpty" class="sub"></span>
@@ -1280,8 +1980,8 @@
           <button class="primary" id="generateItineraryReportButton" type="button">Generate Itinerary PDF</button>
         </div>
         <p class="footer-note" id="itineraryReportStatus" role="status" aria-live="polite"></p>
+        </section>
       </section>
-    </section>
 
     <div class="modal-backdrop" id="salesModal" role="dialog" aria-modal="true" aria-labelledby="salesFormHeading">
       <section class="modal">
@@ -1398,120 +2098,21 @@
                 placeholder="e.g. Client meeting"></div>
             <div class="field"><label for="itineraryDate">Date *</label><input id="itineraryDate" type="date" required>
             </div>
-            <div class="field"><label for="itineraryTime">Time</label><input id="itineraryTime" type="time"></div>
+            <div class="field"><label for="itineraryStartTime">Start time</label><input id="itineraryStartTime" type="time"></div>
+            <div class="field"><label for="itineraryEndTime">End time</label><input id="itineraryEndTime" type="time"></div>
             <div class="field"><label for="itineraryMeetingLink">Online meeting link</label><input
                 id="itineraryMeetingLink" type="url" placeholder="https://..."></div>
             <div class="field full"><label for="itineraryNotes">Notes</label><textarea id="itineraryNotes"></textarea>
             </div>
           </div>
           <div class="actions"><button class="primary" type="submit" id="saveItineraryButton">Save
+              Itinerary</button><button class="danger" type="button" id="deleteItineraryButton" hidden>Delete
               Itinerary</button><button class="light" type="button" data-close-modal="itineraryModal">Cancel</button>
           </div>
           <p id="itineraryFormStatus" class="form-status" role="status" aria-live="polite"></p>
         </form>
       </section>
     </div>
-
-    <section class="panel" id="reportsPanel">
-      <div class="toolbar">
-        <h2>Sales Reports</h2>
-        <button class="secondary" id="exportSalesReport" type="button">Export Report CSV</button>
-      </div>
-      <div class="report-controls">
-        <div class="field"><label for="reportPeriod">Report period</label>
-          <select id="reportPeriod">
-            <option value="month">Monthly</option>
-            <option value="week">Weekly</option>
-          </select>
-        </div>
-        <div class="field"><label for="reportDate">Choose date</label><input id="reportDate" type="date"></div>
-        <div class="field"><label for="reportStatus">Deal status</label>
-          <select id="reportStatus">
-            <option value="">All statuses</option>
-            <option>Under Negotiation</option>
-            <option>Closed Deal</option>
-            <option>Lost Deal</option>
-          </select>
-        </div>
-        <div class="field admin-only" id="salesPersonFilterWrap" hidden><label for="salesPersonFilter">Sales
-            person</label>
-          <select id="salesPersonFilter">
-            <option value="">All sales people</option>
-          </select>
-        </div>
-        <button class="primary" id="generateReportButton" type="button">Generate Report</button>
-      </div>
-      <p class="footer-note" id="reportSummary"></p>
-      <div class="table-wrap table-scroll">
-        <table style="min-width:1850px">
-          <thead>
-            <tr>
-              <th>Company</th>
-              <th>Client Type</th>
-              <th>Sales Person</th>
-              <th>Status</th>
-              <th>Days</th>
-              <th>Total Sales</th>
-              <th>Prepayments</th>
-              <th>Balance Due</th>
-              <th>Products</th>
-              <th>Services</th>
-              <th>Target Close</th>
-              <th>Lost Deal Reason</th>
-            </tr>
-          </thead>
-          <tbody id="reportRows"></tbody>
-        </table>
-        <div class="empty" id="reportEmpty">Choose a period and generate a report.</div>
-      </div>
-    </section>
-
-    <section class="panel" id="leadReportsPanel">
-      <div class="toolbar">
-        <h2>Lead Report</h2>
-        <button class="primary" id="generateLeadReportButton" type="button">Generate Report PDF</button>
-      </div>
-      <div class="report-controls">
-        <div class="field"><label for="leadReportPeriod">Report period</label>
-          <select id="leadReportPeriod">
-            <option value="month">Monthly</option>
-            <option value="week">Weekly</option>
-          </select>
-        </div>
-        <div class="field"><label for="leadReportDate">Choose date</label>
-          <input id="leadReportDate" type="date">
-        </div>
-        <div class="field"><label for="leadReportLocation">Location</label>
-          <select id="leadReportLocation">
-            <option value="">All locations</option>
-          </select>
-        </div>
-        <div class="field"><label for="leadReportSalesPerson">Sales person</label>
-          <select id="leadReportSalesPerson">
-            <option value="">All sales people</option>
-          </select>
-        </div>
-      </div>
-      <p class="footer-note" id="leadReportSummary" aria-live="polite">Loading lead report…</p>
-      <p class="footer-note" id="leadReportPdfStatus" role="status" aria-live="polite"></p>
-      <div class="table-wrap table-scroll">
-        <table style="min-width:1200px">
-          <thead>
-            <tr>
-              <th>Lead / Organization</th>
-              <th>Location</th>
-              <th>Sales Person</th>
-              <th>Lead Generator</th>
-              <th>Status</th>
-              <th>Lead Date</th>
-              <th>Last Contact</th>
-            </tr>
-          </thead>
-          <tbody id="leadReportRows"></tbody>
-        </table>
-        <div class="empty" id="leadReportEmpty" hidden>No leads match these filters.</div>
-      </div>
-    </section>
 
     <section class="stats" aria-label="Outreach summary" hidden>
       <div class="stat"><span>Total Leads</span><strong id="totalCount">0</strong></div>
@@ -1664,12 +2265,16 @@
     let editingId = null;
     let activeView = "list";
     let legacyResponsibleOption = null;
-    let db = null, auth = null, activeUser = null, unsubscribeLeadReport = null;
+    let db = null, auth = null, activeUser = null;
+    let unsubscribeTasks = null;
     let firebaseSdk = null;
     let activeProfile = null;
     let salesRecords = [];
+    let pipelineType = "all";
     let itineraries = [];
+    let tasks = [];
     let editingSalesId = null;
+    let editingItineraryId = null;
     let unsubscribeSales = null;
     let unsubscribeItineraries = null;
     let publicCalendarBackfillDone = false;
@@ -1677,7 +2282,6 @@
     let calendarView = "month";
     let selectedCalendarDate = dateKey(calendarCursor);
     let reportRecords = [];
-    let leadReportRecords = [];
     let companyAutocompleteItems = [];
     const $ = id => document.getElementById(id);
     const fields = ["school", "contact", "email", "phone", "location", "status", "date", "leadGenerator", "responsible", "notes"];
@@ -1699,6 +2303,11 @@
         ? itineraries
         : itineraries.filter(item => item.ownerUid === activeUser.uid);
       return visible.filter(item => !item.suspended && item.recordStatus !== "Suspended");
+    }
+    function visibleTasks() {
+      return tasks.filter(task => task.ownerUid === activeUser.uid &&
+        !task.suspended && task.recordStatus !== "Suspended" && !task.completed
+      );
     }
     function canManageRecord(record) {
       return activeProfile.role === "admin" || record.ownerUid === activeUser.uid;
@@ -1738,6 +2347,10 @@
       const table = tbody.closest("table");
       if (!container || !table) return;
       container.scrollTop = 0;
+      if (!container.getClientRects().length) {
+        container.style.maxHeight = "";
+        return;
+      }
       if (tbody.rows.length <= 10) {
         container.style.maxHeight = "";
         return;
@@ -1775,6 +2388,31 @@
       $(id).classList.remove("open");
       document.body.style.overflow = "";
       if (id === "salesModal") resetSalesForm();
+      if (id === "itineraryModal") resetItineraryForm();
+    }
+    function resetItineraryForm() {
+      editingItineraryId = null;
+      $("itineraryForm").reset();
+      $("itineraryDate").value = dateKey(new Date());
+      $("itineraryFormHeading").textContent = "Add Itinerary";
+      $("saveItineraryButton").textContent = "Save Itinerary";
+      $("deleteItineraryButton").hidden = true;
+      $("itineraryFormStatus").textContent = "";
+    }
+    function openItineraryEditor(item) {
+      if (!canManageRecord(item)) return;
+      editingItineraryId = item.id;
+      $("itineraryTitle").value = item.title || "";
+      $("itineraryDate").value = item.date || dateKey(new Date());
+      $("itineraryStartTime").value = itineraryStartTime(item);
+      $("itineraryEndTime").value = item.endTime || "";
+      $("itineraryMeetingLink").value = item.meetingLink || "";
+      $("itineraryNotes").value = item.notes || "";
+      $("itineraryFormHeading").textContent = "Edit Itinerary";
+      $("saveItineraryButton").textContent = "Save Changes";
+      $("deleteItineraryButton").hidden = false;
+      $("itineraryFormStatus").textContent = "";
+      openFeatureModal("itineraryModal");
     }
     function resetSalesForm() {
       editingSalesId = null;
@@ -1799,8 +2437,17 @@
         ownerName: String(item.ownerName || ""),
         title: String(item.title || ""),
         date: String(item.date || ""),
-        time: String(item.time || "")
+        startTime: String(item.startTime || item.time || ""),
+        endTime: String(item.endTime || "")
       };
+    }
+    function itineraryStartTime(item) {
+      return item.startTime || item.time || "";
+    }
+    function itineraryTimeRange(item) {
+      const startTime = itineraryStartTime(item);
+      const endTime = item.endTime || "";
+      return startTime && endTime ? `${startTime}–${endTime}` : startTime || endTime;
     }
     async function saveItineraryRecord(item) {
       const itineraryRef = firebaseSdk.doc(firebaseSdk.collection(db, "itineraries"), item.id);
@@ -1814,6 +2461,12 @@
       } else if (existingProjection && existingProjection.exists()) {
         batch.delete(publicRef);
       }
+      await batch.commit();
+    }
+    async function deleteItineraryRecord(item) {
+      const batch = firebaseSdk.writeBatch(db);
+      batch.delete(firebaseSdk.doc(db, "itineraries", item.id));
+      batch.delete(firebaseSdk.doc(db, "publicItineraries", item.id));
       await batch.commit();
     }
     async function syncPublicCalendarProjections(items) {
@@ -1830,20 +2483,40 @@
     }
     function renderSales() {
       const records = visibleSalesRecords();
+      const softwareRecords = records.filter(record => Array.isArray(record.products) && record.products.length);
+      const servicesRecords = records.filter(record => Array.isArray(record.services) && record.services.length);
+      const categoryRecords = pipelineType === "software"
+        ? softwareRecords
+        : pipelineType === "services"
+          ? servicesRecords
+          : records;
       const query = $("salesPipelineSearch").value.trim().toLocaleLowerCase();
-      const matchingRecords = records.filter(record => !query || [
+      const matchingRecords = categoryRecords.filter(record => !query || [
         record.company, record.clientType, record.salesPerson, record.status, record.lostReason,
         ...(Array.isArray(record.products) ? record.products : []),
         ...(Array.isArray(record.services) ? record.services : [])
       ].join(" ").toLocaleLowerCase().includes(query));
+      $("allPipelineCount").textContent = records.length;
+      $("softwarePipelineCount").textContent = softwareRecords.length;
+      $("servicesPipelineCount").textContent = servicesRecords.length;
+      $("pipelinePanel").dataset.pipelineType = pipelineType;
+      $("pipelineHeading").textContent = pipelineType === "all"
+        ? "All Sales Pipeline"
+        : `${pipelineType === "software" ? "Software" : "Services"} Pipeline`;
+      document.querySelectorAll("#pipelineTypeTabs [data-pipeline-type]").forEach(button => {
+        const selected = button.dataset.pipelineType === pipelineType;
+        button.setAttribute("aria-selected", String(selected));
+        button.tabIndex = selected ? 0 : -1;
+      });
+      $("salesPipelineTablePanel").setAttribute("aria-labelledby", `${pipelineType}PipelineTab`);
       $("salesRows").innerHTML = matchingRecords.map(record => `<tr>
         <td><strong>${escapeHtml(formatTitleCase(record.company))}</strong></td><td>${escapeHtml(record.clientType || "New Client")}</td>
         <td>${escapeHtml(record.salesPerson)}</td>
         <td><span class="pill ${record.status === "Closed Deal" ? "sent" : record.status === "Lost Deal" ? "lost" : "pending"}">${escapeHtml(record.status)}</span></td>
         <td>${escapeHtml(record.days)} days</td><td>${formatCurrency(record.salesAmount)}</td>
         <td>${formatCurrency(record.prepaymentAmount)}</td><td>${formatCurrency(recordBalanceDue(record))}</td>
-        <td><div class="sales-selection-list">${salesOptionsHtml(record.products)}</div></td>
-        <td><div class="sales-selection-list">${salesOptionsHtml(record.services)}</div></td>
+        <td class="software-column"><div class="sales-selection-list">${salesOptionsHtml(record.products)}</div></td>
+        <td class="services-column"><div class="sales-selection-list">${salesOptionsHtml(record.services)}</div></td>
         <td>${escapeHtml(record.targetClose || "—")}</td>
         <td>${escapeHtml(record.status === "Lost Deal" ? record.lostReason || "—" : "—")}</td>
         <td>${canManageSalesRecord() ? `<div class="row-actions">
@@ -1853,13 +2526,46 @@
       </tr>`).join("");
       constrainTableToTenRows("salesRows");
       $("salesEmpty").style.display = matchingRecords.length ? "none" : "block";
-      $("salesEmpty").textContent = records.length ? "No company records match your search." : "No company sales records yet.";
+      $("salesEmpty").textContent = !records.length
+        ? "No company sales records yet."
+        : !categoryRecords.length
+          ? `No ${pipelineType === "software" ? "software" : "service"} pipeline records yet.`
+          : "No company records match your search.";
       $("salesCompanyCount").textContent = records.length;
       $("closedDealCount").textContent = records.filter(record => record.status === "Closed Deal").length;
       $("negotiationCount").textContent = records.filter(record => record.status === "Under Negotiation").length;
+      renderPipelineOverview(records);
       refreshCompanySuggestions();
       renderMonthlySales();
       renderReport();
+    }
+    function renderPipelineOverview(records = visibleSalesRecords()) {
+      renderPipelineCategoryOverview(
+        "software",
+        records.filter(record => Array.isArray(record.products) && record.products.length)
+      );
+      renderPipelineCategoryOverview(
+        "services",
+        records.filter(record => Array.isArray(record.services) && record.services.length)
+      );
+    }
+    function renderPipelineCategoryOverview(type, records) {
+      const label = type === "software" ? "Software" : "Services";
+      const closed = records.filter(record => record.status === "Closed Deal").length;
+      const negotiating = records.filter(record => record.status === "Under Negotiation").length;
+      const lost = records.filter(record => record.status === "Lost Deal").length;
+      const total = records.length;
+      const closedEnd = total ? closed / total * 100 : 0;
+      const negotiationEnd = total ? closedEnd + negotiating / total * 100 : 0;
+      const lostEnd = total ? negotiationEnd + lost / total * 100 : 0;
+      $(`${type}PipelineOverviewTotal`).textContent = total;
+      $(`${type}PipelineClosedCount`).textContent = closed;
+      $(`${type}PipelineNegotiationCount`).textContent = negotiating;
+      $(`${type}PipelineLostCount`).textContent = lost;
+      $(`${type}PipelineDonut`).style.background = total
+        ? `conic-gradient(#20a774 0 ${closedEnd}%, #f1a247 ${closedEnd}% ${negotiationEnd}%, #e76d6d ${negotiationEnd}% ${lostEnd}%, #e9edf5 ${lostEnd}% 100%)`
+        : "conic-gradient(#e9edf5 0 100%)";
+      $(`${type}PipelineDonut`).setAttribute("aria-label", `${label} pipeline: ${closed} closed deals, ${negotiating} under negotiation, ${lost} lost deals`);
     }
     function refreshCompanySuggestions() {
       const companies = [...visibleSalesRecords()
@@ -1912,29 +2618,78 @@
     function renderMonthlySales() {
       const month = $("salesMonthPicker").value || dateKey(new Date()).slice(0, 7);
       const year = month.slice(0, 4);
+      const records = visibleSalesRecords().filter(record => record.status === "Closed Deal");
       const monthlyTotals = Array.from({ length: 12 }, (_, index) => {
         const key = `${year}-${String(index + 1).padStart(2, "0")}`;
-        return visibleSalesRecords().filter(record =>
-          record.status === "Closed Deal" && (record.salesDate || "").startsWith(key)
-        ).reduce((sum, record) => sum + (Number(record.salesAmount) || 0), 0);
+        return records.filter(record => (record.salesDate || "").startsWith(key))
+          .reduce((sum, record) => sum + (Number(record.salesAmount) || 0), 0);
       });
       const selectedMonthIndex = Number(month.slice(5, 7)) - 1;
-      const closed = visibleSalesRecords().filter(record =>
-        record.status === "Closed Deal" && (record.salesDate || "").startsWith(month)
-      );
+      const closed = records.filter(record => (record.salesDate || "").startsWith(month));
       const total = monthlyTotals[selectedMonthIndex] || 0;
+      const currentMonth = dateKey(new Date()).slice(0, 7);
+      const currentMonthTotal = records
+        .filter(record => (record.salesDate || "").startsWith(currentMonth))
+        .reduce((sum, record) => sum + (Number(record.salesAmount) || 0), 0);
       $("selectedMonthSales").textContent = formatCurrency(total);
-      $("monthlySalesTotal").textContent = formatCurrency(total);
+      $("monthlySalesTotal").textContent = formatCurrency(currentMonthTotal);
       $("monthlySalesBreakdown").textContent = closed.length
         ? `${closed.length} closed deal${closed.length === 1 ? "" : "s"} recorded in ${month}.`
         : `No closed deals recorded in ${month}.`;
+      const maxTotal = Math.max(...monthlyTotals, 0);
       $("monthlySalesCalendar").innerHTML = monthlyTotals.map((value, index) => {
         const key = `${year}-${String(index + 1).padStart(2, "0")}`;
         const monthName = new Date(Number(year), index, 1).toLocaleDateString(undefined, { month: "short" });
-        return `<button type="button" class="month-sales-cell" data-sales-month="${key}" aria-pressed="${key === month}">
-          <span>${monthName}</span><strong>${formatCurrency(value)}</strong>
+        const barHeight = maxTotal ? Math.max(5, value / maxTotal * 112) : 5;
+        const compactValue = new Intl.NumberFormat("en-PH", {
+          style: "currency", currency: "PHP", notation: "compact", maximumFractionDigits: 1
+        }).format(value);
+        return `<button type="button" class="month-sales-cell" data-sales-month="${key}" aria-pressed="${key === month}" title="${escapeHtml(`${monthName} ${year}: ${formatCurrency(value)}`)}">
+          <span class="month-value" style="--bar-height:${barHeight}px">${escapeHtml(compactValue)}</span>
+          <span class="sales-bar" style="height:${barHeight}px"></span>
+          <span class="month-label">${monthName}</span>
         </button>`;
       }).join("");
+    }
+    function renderDashboardTasks() {
+      const pending = visibleTasks();
+      $("dashboardTaskCount").textContent = pending.length;
+      const visible = pending
+        .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))
+        .slice(0, 5);
+      $("dashboardTaskList").innerHTML = visible.length ? visible.map(task => {
+        const createdAt = task.createdAt ? new Date(task.createdAt) : null;
+        const dateLabel = createdAt && !Number.isNaN(createdAt.getTime())
+          ? createdAt.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
+          : "Date unavailable";
+        return `<article class="dashboard-task">
+          <input type="checkbox" data-complete-task="${escapeHtml(task.id)}" aria-label="Mark task done: ${escapeHtml(task.text)}" ${task.completed ? "checked" : ""}>
+          <div class="dashboard-task-content">
+            <p>${escapeHtml(task.text)}</p>
+            <small>${activeProfile.role === "admin" ? `${escapeHtml(task.ownerName || "User")} · ` : ""}Added ${escapeHtml(dateLabel)}</small>
+          </div>
+        </article>`;
+      }).join("") : `<p class="dashboard-empty">No open tasks right now.</p>`;
+    }
+    function renderDashboardItineraries() {
+      const today = dateKey(new Date());
+      const upcoming = visibleItineraries()
+        .filter(item => item.date >= today)
+        .sort((a, b) => `${a.date} ${itineraryStartTime(a)}`.localeCompare(`${b.date} ${itineraryStartTime(b)}`));
+      $("dashboardItineraryCount").textContent = upcoming.length
+        ? `${upcoming.length} upcoming ${upcoming.length === 1 ? "activity" : "activities"}`
+        : "No scheduled activities";
+      $("dashboardItineraryList").innerHTML = upcoming.length
+        ? upcoming.slice(0, 4).map(item => {
+          const date = new Date(`${item.date}T00:00:00`);
+          return `<article class="dashboard-itinerary-item">
+            <div class="itinerary-date-badge"><strong>${date.getDate()}</strong><span>${escapeHtml(date.toLocaleDateString(undefined, { month: "short" }))}</span></div>
+            <div><h3>${escapeHtml(item.title || "Untitled itinerary")}</h3>
+              <p>${escapeHtml(item.date)}${itineraryTimeRange(item) ? ` · ${escapeHtml(itineraryTimeRange(item))}` : ""}${item.ownerName ? ` · ${escapeHtml(item.ownerName)}` : ""}</p>
+            </div>
+          </article>`;
+        }).join("")
+        : `<p class="dashboard-empty">No upcoming itineraries scheduled.</p>`;
     }
     function renderCalendar() {
       const year = calendarCursor.getFullYear(), month = calendarCursor.getMonth();
@@ -1968,7 +2723,8 @@
         dayCell.setAttribute("aria-pressed", String(key === selectedCalendarDate));
         dayCell.innerHTML = `<span class="day-number">${day.getDate()}</span>${events.map(item => {
           const meetingLink = validMeetingUrl(item.meetingLink);
-          const eventText = `${escapeHtml(item.time ? `${item.time} ` : "")}${escapeHtml(item.ownerName || "Meeting")} · ${escapeHtml(item.title)}`;
+          const timeRange = itineraryTimeRange(item);
+          const eventText = `${escapeHtml(timeRange ? `${timeRange} ` : "")}${escapeHtml(item.ownerName || "Meeting")} · ${escapeHtml(item.title)}`;
           return meetingLink
             ? `<a class="calendar-event" href="${escapeHtml(meetingLink)}" target="_blank" rel="noopener" title="${escapeHtml(item.title)} — Open online meeting">${eventText}</a>`
             : `<span class="calendar-event" title="${escapeHtml(item.title)}">${eventText}</span>`;
@@ -1977,31 +2733,46 @@
       }
       renderSelectedDay();
     }
+    function selectCalendarDate(date) {
+      selectedCalendarDate = date;
+      $("itineraryCalendar").querySelectorAll(".calendar-day").forEach(day => {
+        const selected = day.dataset.date === date;
+        day.classList.toggle("selected", selected);
+        day.setAttribute("aria-pressed", String(selected));
+      });
+      renderSelectedDay();
+    }
     function renderSelectedDay() {
       const selectedDate = new Date(`${selectedCalendarDate}T00:00:00`);
       const items = visibleItineraries()
         .filter(item => item.date === selectedCalendarDate)
-        .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+        .sort((a, b) => itineraryStartTime(a).localeCompare(itineraryStartTime(b)));
       $("selectedDayHeading").textContent = `${selectedDate.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })} · ${items.length} meeting${items.length === 1 ? "" : "s"}`;
       $("selectedDayMeetings").innerHTML = items.length ? items.map(item => `<article class="selected-day-event">
-        <strong>${escapeHtml(item.time || "Time not set")} · ${escapeHtml(item.title)}</strong>
+        <strong>${escapeHtml(itineraryTimeRange(item) || "Time not set")} · ${escapeHtml(item.title)}</strong>
         <p>Sales person: ${escapeHtml(item.ownerName || "Unassigned")}</p>
         ${item.notes ? `<p>${escapeHtml(item.notes)}</p>` : ""}
         ${validMeetingUrl(item.meetingLink) ? `<a href="${escapeHtml(validMeetingUrl(item.meetingLink))}" target="_blank" rel="noopener">Join online meeting</a>` : ""}
+        ${canManageRecord(item) ? `<div class="actions">
+          <button class="light" type="button" data-edit-itinerary="${escapeHtml(item.id)}">Edit</button>
+          <button class="danger" type="button" data-delete-itinerary="${escapeHtml(item.id)}">Delete</button>
+        </div>` : ""}
       </article>`).join("") : `<p class="sub">No meetings or itineraries scheduled for this date.</p>`;
     }
     function renderItineraries() {
       const today = dateKey(new Date());
       const items = visibleItineraries()
         .filter(item => item.date >= today)
-        .sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`));
+        .sort((a, b) => `${a.date} ${itineraryStartTime(a)}`.localeCompare(`${b.date} ${itineraryStartTime(b)}`));
       $("itineraryEmpty").textContent = items.length ? `${items.length} scheduled` : "No upcoming itineraries";
       const itineraryList = $("itineraryList");
       itineraryList.innerHTML = items.map(item => `<div class="table-wrap" style="padding:12px;margin:8px 0">
-        <strong>${escapeHtml(item.title)}</strong> · ${escapeHtml(item.date)} ${escapeHtml(item.time || "")}
+        <strong>${escapeHtml(item.title)}</strong> · ${escapeHtml(item.date)} ${escapeHtml(itineraryTimeRange(item))}
         <div class="sub">Sales person: ${escapeHtml(item.ownerName || "Unassigned")}</div>
         ${item.notes ? `<div class="sub">${escapeHtml(item.notes)}</div>` : ""}
         <div class="actions">${validMeetingUrl(item.meetingLink) ? `<a class="secondary" style="padding:7px 10px;border-radius:8px;color:white;text-decoration:none" target="_blank" rel="noopener" href="${escapeHtml(validMeetingUrl(item.meetingLink))}">Join online meeting</a>` : ""}
+        ${canManageRecord(item) ? `<button class="light" type="button" data-edit-itinerary="${escapeHtml(item.id)}">Edit</button>
+        <button class="danger" type="button" data-delete-itinerary="${escapeHtml(item.id)}">Delete</button>` : ""}
         ${canManageRecord(item) ? `<button class="danger" type="button" data-suspend-itinerary="${escapeHtml(item.id)}">Suspend</button>` : ""}</div>
       </div>`).join("");
       itineraryList.classList.toggle("itinerary-list-scroll", items.length > 10);
@@ -2011,6 +2782,7 @@
         const tenthItemBottom = itineraryList.children[9].getBoundingClientRect().bottom;
         itineraryList.style.maxHeight = `${tenthItemBottom - listTop}px`;
       }
+      renderDashboardItineraries();
       renderCalendar();
     }
     function getReportRange(period, chosenDate) {
@@ -2249,7 +3021,7 @@
       const { from, to } = getReportRange(period, chosenDate);
       const rows = visibleItineraries()
         .filter(item => item.date >= from && item.date <= to)
-        .sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`));
+        .sort((a, b) => `${a.date} ${itineraryStartTime(a)}`.localeCompare(`${b.date} ${itineraryStartTime(b)}`));
       const doc = requirePdfLibrary();
       const title = `${period === "week" ? "Weekly" : "Monthly"} Itinerary Report`;
       const subtitle = `${formatFormalDate(from)} to ${formatFormalDate(to)} | ${rows.length} itineraries`;
@@ -2266,7 +3038,7 @@
       const columnWidths = [28, 16, 45, 36, 55, 97];
       const tableRows = rows.map(item => [
         formatFormalDate(item.date),
-        formatPdfTime(item.time),
+        `${formatPdfTime(itineraryStartTime(item))}${item.endTime ? ` - ${formatPdfTime(item.endTime)}` : ""}`,
         item.title || "—",
         item.ownerName || "Unassigned",
         validMeetingUrl(item.meetingLink) || "—",
@@ -2282,107 +3054,6 @@
       const names = [...new Set(visibleSalesRecords().map(record => record.salesPerson).filter(Boolean))].sort();
       select.innerHTML = `<option value="">All sales people</option>${names.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("")}`;
       if (names.includes(selected)) select.value = selected;
-    }
-    function activeLeadReportRecords() {
-      return leadReportRecords.filter(record => !record.suspended && record.recordStatus !== "Suspended");
-    }
-    function leadReportDateKey(value) {
-      if (!value) return "";
-      if (typeof value === "string") {
-        const dateOnly = /^(\d{4}-\d{2}-\d{2})$/.exec(value);
-        if (dateOnly) return dateOnly[1];
-      }
-      const date = value && typeof value.toDate === "function" ? value.toDate() : new Date(value);
-      return Number.isNaN(date.getTime()) ? "" : dateKey(date);
-    }
-    function leadDateForReport(record) {
-      return leadReportDateKey(record.createdAt) || leadReportDateKey(record.date);
-    }
-    function currentLeadReportRange() {
-      return getReportRange($("leadReportPeriod").value, $("leadReportDate").value || dateKey(new Date()));
-    }
-    function refreshLeadReportFilters() {
-      const records = activeLeadReportRecords();
-      const fillOptions = (selectId, allLabel, values, missingLabel) => {
-        const select = $(selectId);
-        const selected = select.value;
-        const options = [`<option value="">${allLabel}</option>`];
-        values.forEach(value => options.push(`<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`));
-        if (missingLabel) options.push(`<option value="__missing__">${missingLabel}</option>`);
-        select.innerHTML = options.join("");
-        if (values.includes(selected) || (missingLabel && selected === "__missing__")) select.value = selected;
-      };
-      const locations = [...new Set(records.map(record => String(record.location || "").trim()).filter(Boolean))].sort();
-      const salesPeople = [...new Set(records.map(record => String(record.responsible || "").trim()).filter(Boolean))].sort();
-      fillOptions("leadReportLocation", "All locations", locations, records.some(record => !String(record.location || "").trim()) ? "Unspecified location" : "");
-      fillOptions("leadReportSalesPerson", "All sales people", salesPeople, records.some(record => !String(record.responsible || "").trim()) ? "Unassigned" : "");
-    }
-    function filteredLeadReportRecords() {
-      const location = $("leadReportLocation").value;
-      const salesPerson = $("leadReportSalesPerson").value;
-      const { from, to } = currentLeadReportRange();
-      return activeLeadReportRecords().filter(record => {
-        const recordLocation = String(record.location || "").trim();
-        const recordSalesPerson = String(record.responsible || "").trim();
-        const reportDate = leadDateForReport(record);
-        return reportDate >= from && reportDate <= to
-          && (!location || (location === "__missing__" ? !recordLocation : recordLocation === location))
-          && (!salesPerson || (salesPerson === "__missing__" ? !recordSalesPerson : recordSalesPerson === salesPerson));
-      }).sort((a, b) => String(a.school || "").localeCompare(String(b.school || "")));
-    }
-    function leadReportLocationLabel() {
-      const location = $("leadReportLocation").value;
-      return location === "__missing__" ? "Unspecified location" : location || "All locations";
-    }
-    function leadReportSalesPersonLabel() {
-      const salesPerson = $("leadReportSalesPerson").value;
-      return salesPerson === "__missing__" ? "Unassigned" : salesPerson || "All sales people";
-    }
-    function renderLeadReport() {
-      const rows = filteredLeadReportRecords();
-      const periodLabel = $("leadReportPeriod").value === "week" ? "Weekly" : "Monthly";
-      const { from, to } = currentLeadReportRange();
-      $("leadReportRows").innerHTML = rows.map(record => `<tr>
-        <td><strong>${escapeHtml(formatTitleCase(record.school || "—"))}</strong></td>
-        <td>${escapeHtml(record.location || "—")}</td>
-        <td>${escapeHtml(record.responsible || "Unassigned")}</td>
-        <td>${escapeHtml(record.leadGenerator || record.createdByName || "—")}</td>
-        <td>${escapeHtml(record.status || "Pending")}</td>
-        <td>${escapeHtml(formatFormalDate(leadDateForReport(record)))}</td>
-        <td>${escapeHtml(formatFormalDate(record.date))}</td>
-      </tr>`).join("");
-      constrainTableToTenRows("leadReportRows");
-      $("leadReportEmpty").hidden = rows.length > 0;
-      $("leadReportSummary").textContent = `${periodLabel} report: ${formatFormalDate(from)} to ${formatFormalDate(to)} · ${rows.length} lead${rows.length === 1 ? "" : "s"} · ${leadReportLocationLabel()} · ${leadReportSalesPersonLabel()}`;
-    }
-    async function generateLeadReportPdf() {
-      const rows = filteredLeadReportRecords();
-      const period = $("leadReportPeriod").value;
-      const periodLabel = period === "week" ? "Weekly" : "Monthly";
-      const { from, to } = currentLeadReportRange();
-      const doc = requirePdfLibrary();
-      const logoData = await getPdfLogoData();
-      const state = {
-        title: `${periodLabel} Lead Report`,
-        subtitle: `${formatFormalDate(from)} to ${formatFormalDate(to)} | ${leadReportLocationLabel()} | ${rows.length} leads`,
-        salesPerson: leadReportSalesPersonLabel(),
-        generatedAt: formatFormalDateTime(new Date()),
-        logoData
-      };
-      const headers = ["Lead / Organization", "Location", "Sales Person", "Lead Generator", "Status", "Lead Date", "Last Contact"];
-      const columnWidths = [55, 32, 40, 40, 32, 38, 40];
-      const tableRows = rows.map(record => [
-        record.school || "—",
-        record.location || "—",
-        record.responsible || "Unassigned",
-        record.leadGenerator || record.createdByName || "—",
-        record.status || "Pending",
-        formatFormalDate(leadDateForReport(record)),
-        formatFormalDate(record.date)
-      ]);
-      drawPdfTable(doc, state, headers, tableRows, columnWidths);
-      doc.save(`cbsi-${period}-lead-report-${from}-to-${to}.pdf`);
-      $("leadReportPdfStatus").textContent = `Generated ${rows.length} lead${rows.length === 1 ? "" : "s"} for ${formatFormalDate(from)} to ${formatFormalDate(to)}, ${leadReportLocationLabel()}, and ${leadReportSalesPersonLabel()}.`;
     }
     function loadSchools() {
       try {
@@ -2458,11 +3129,18 @@
       }
       $("authLoading").hidden = true;
       $("appContent").hidden = false;
+      const navigationTarget = window.location.hash
+        ? document.getElementById(window.location.hash.slice(1))
+        : null;
+      if (navigationTarget) navigationTarget.scrollIntoView({ behavior: "smooth" });
       $("logoutButton").hidden = false;
       const displayName = activeDisplayName();
       const roleName = activeProfile.role === "admin" ? "Admin" : "Sales & Marketing";
       $("userIdentity").textContent = `${displayName} · ${roleName}`;
       $("welcomeGreeting").textContent = `Good day, ${displayName}`;
+      $("dashboardToday").textContent = new Date().toLocaleDateString(undefined, {
+        weekday: "long", month: "long", day: "numeric", year: "numeric"
+      });
       const isAdmin = activeProfile.role === "admin";
       $("registerUserButton").hidden = !isAdmin;
       $("salesPersonFilterWrap").hidden = !["admin", "sales", "user"].includes(activeProfile.role);
@@ -2473,7 +3151,7 @@
       setSyncStatus("");
       if (unsubscribeSales) unsubscribeSales();
       if (unsubscribeItineraries) unsubscribeItineraries();
-      if (unsubscribeLeadReport) unsubscribeLeadReport();
+      if (unsubscribeTasks) unsubscribeTasks();
       const salesCollection = firebaseSdk.collection(db, "salesRecords");
       const itineraryCollection = firebaseSdk.collection(db, "itineraries");
       const canViewSalesTeam = ["admin", "sales", "user"].includes(activeProfile.role);
@@ -2505,14 +3183,17 @@
         console.error("Could not receive itinerary updates:", error);
         setSyncStatus("Itineraries are unavailable. Check your connection and permissions.", true);
       });
-      unsubscribeLeadReport = firebaseSdk.onSnapshot(firebaseSdk.collection(db, "schools"), snapshot => {
-        leadReportRecords = snapshot.docs.map(record => ({ ...record.data(), id: record.id }));
-        refreshLeadReportFilters();
-        renderLeadReport();
+      const taskCollection = firebaseSdk.collection(db, "tasks");
+      const taskQuery = isAdmin
+        ? taskCollection
+        : firebaseSdk.query(taskCollection, firebaseSdk.where("ownerUid", "==", user.uid));
+      unsubscribeTasks = firebaseSdk.onSnapshot(taskQuery, snapshot => {
+        tasks = snapshot.docs.map(record => ({ ...record.data(), id: record.id }));
+        renderDashboardTasks();
       }, error => {
-        console.error("Could not receive lead report updates:", error);
-        $("leadReportSummary").textContent = "Lead report data is unavailable.";
-        setSyncStatus("Lead report data is unavailable. Check your connection and permissions.", true);
+        console.error("Could not receive task updates:", error);
+        $("dashboardTaskList").textContent = "Task data is unavailable.";
+        setSyncStatus("Task data is unavailable. Check your connection and permissions.", true);
       });
     }
     async function initializeTracker() {
@@ -2623,7 +3304,6 @@
     $("openModal").addEventListener("click", () => { resetForm(); openModal(); });
     $("logoutButton").addEventListener("click", async () => {
       try {
-        if (unsubscribeLeadReport) unsubscribeLeadReport();
         await firebaseSdk.signOut(auth);
       } catch (error) {
         console.error("Could not sign out:", error);
@@ -2785,10 +3465,28 @@
         alert(error.message);
       }
     });
-
     $("addSalesRecordButton").addEventListener("click", () => {
       resetSalesForm();
       openFeatureModal("salesModal");
+    });
+    $("pipelineTypeTabs").addEventListener("click", event => {
+      const tab = event.target.closest("[data-pipeline-type]");
+      if (!tab) return;
+      pipelineType = tab.dataset.pipelineType;
+      renderSales();
+    });
+    $("pipelineTypeTabs").addEventListener("keydown", event => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const tabs = Array.from($("pipelineTypeTabs").querySelectorAll("[data-pipeline-type]"));
+      const currentTab = event.target.closest("[data-pipeline-type]");
+      const currentIndex = tabs.indexOf(currentTab);
+      if (currentIndex < 0) return;
+      event.preventDefault();
+      const offset = event.key === "ArrowRight" ? 1 : -1;
+      const nextTab = tabs[(currentIndex + offset + tabs.length) % tabs.length];
+      nextTab.focus();
+      pipelineType = nextTab.dataset.pipelineType;
+      renderSales();
     });
     $("salesPipelineSearch").addEventListener("input", renderSales);
     $("salesCompany").addEventListener("input", renderCompanySuggestions);
@@ -2895,31 +3593,48 @@
       }
     });
     $("addItineraryButton").addEventListener("click", () => {
-      $("itineraryForm").reset();
-      $("itineraryDate").value = dateKey(new Date());
-      $("itineraryFormStatus").textContent = "";
+      resetItineraryForm();
       openFeatureModal("itineraryModal");
     });
     $("itineraryForm").addEventListener("submit", async event => {
       event.preventDefault();
+      const existing = editingItineraryId
+        ? visibleItineraries().find(item => item.id === editingItineraryId)
+        : null;
+      if (editingItineraryId && (!existing || !canManageRecord(existing))) {
+        $("itineraryFormStatus").textContent = "This itinerary is no longer available to edit.";
+        return;
+      }
+      const startTime = $("itineraryStartTime").value;
+      const endTime = $("itineraryEndTime").value;
+      if (Boolean(startTime) !== Boolean(endTime)) {
+        $("itineraryFormStatus").textContent = "Enter both a start time and an end time.";
+        return;
+      }
+      if (startTime && endTime && endTime <= startTime) {
+        $("itineraryFormStatus").textContent = "The end time must be later than the start time.";
+        return;
+      }
       const item = {
-        id: recordId(),
+        ...(existing || {}),
+        id: existing ? existing.id : recordId(),
         title: $("itineraryTitle").value.trim(),
         date: $("itineraryDate").value,
-        time: $("itineraryTime").value,
+        startTime,
+        endTime,
+        time: startTime,
         meetingLink: $("itineraryMeetingLink").value.trim(),
         notes: $("itineraryNotes").value.trim(),
-        ownerUid: activeUser.uid,
-        ownerName: activeDisplayName(),
-        recordStatus: "Active",
-        suspended: false,
-        createdAt: new Date().toISOString()
+        ownerUid: existing ? existing.ownerUid : activeUser.uid,
+        ownerName: existing ? existing.ownerName : activeDisplayName(),
+        recordStatus: existing ? existing.recordStatus : "Active",
+        suspended: existing ? existing.suspended : false,
+        createdAt: existing ? existing.createdAt : new Date().toISOString()
       };
       $("saveItineraryButton").disabled = true;
       $("itineraryFormStatus").textContent = "Saving…";
       try {
         await saveItineraryRecord(item);
-        $("itineraryForm").reset();
         closeFeatureModal("itineraryModal");
       } catch (error) {
         console.error("Could not save itinerary:", error);
@@ -2928,7 +3643,42 @@
         $("saveItineraryButton").disabled = false;
       }
     });
+    $("deleteItineraryButton").addEventListener("click", async () => {
+      const item = visibleItineraries().find(entry => entry.id === editingItineraryId);
+      if (!item || !canManageRecord(item)
+        || !confirm(`Permanently delete itinerary “${item.title}”? This cannot be undone.`)) return;
+      $("deleteItineraryButton").disabled = true;
+      $("itineraryFormStatus").textContent = "Deleting…";
+      try {
+        await deleteItineraryRecord(item);
+        closeFeatureModal("itineraryModal");
+      } catch (error) {
+        console.error("Could not delete itinerary:", error);
+        $("itineraryFormStatus").textContent = `Could not delete itinerary: ${error.message}`;
+      } finally {
+        $("deleteItineraryButton").disabled = false;
+      }
+    });
     $("itineraryList").addEventListener("click", async event => {
+      const editButton = event.target.closest("[data-edit-itinerary]");
+      if (editButton) {
+        const item = visibleItineraries().find(entry => entry.id === editButton.dataset.editItinerary);
+        if (item) openItineraryEditor(item);
+        return;
+      }
+      const deleteButton = event.target.closest("[data-delete-itinerary]");
+      if (deleteButton) {
+        const item = visibleItineraries().find(entry => entry.id === deleteButton.dataset.deleteItinerary);
+        if (!item || !canManageRecord(item)
+          || !confirm(`Permanently delete itinerary “${item.title}”? This cannot be undone.`)) return;
+        try {
+          await deleteItineraryRecord(item);
+        } catch (error) {
+          console.error("Could not delete itinerary:", error);
+          alert(`Could not delete itinerary: ${error.message}`);
+        }
+        return;
+      }
       const button = event.target.closest("[data-suspend-itinerary]");
       if (!button) return;
       const item = visibleItineraries().find(entry => entry.id === button.dataset.suspendItinerary);
@@ -2946,6 +3696,25 @@
         alert(`Could not suspend itinerary: ${error.message}`);
       }
     });
+    $("selectedDayMeetings").addEventListener("click", async event => {
+      const editButton = event.target.closest("[data-edit-itinerary]");
+      if (editButton) {
+        const item = visibleItineraries().find(entry => entry.id === editButton.dataset.editItinerary);
+        if (item) openItineraryEditor(item);
+        return;
+      }
+      const deleteButton = event.target.closest("[data-delete-itinerary]");
+      if (!deleteButton) return;
+      const item = visibleItineraries().find(entry => entry.id === deleteButton.dataset.deleteItinerary);
+      if (!item || !canManageRecord(item)
+        || !confirm(`Permanently delete itinerary “${item.title}”? This cannot be undone.`)) return;
+      try {
+        await deleteItineraryRecord(item);
+      } catch (error) {
+        console.error("Could not delete itinerary:", error);
+        alert(`Could not delete itinerary: ${error.message}`);
+      }
+    });
     document.querySelectorAll("[data-close-modal]").forEach(button => button.addEventListener("click", () => closeFeatureModal(button.dataset.closeModal)));
     ["salesModal", "itineraryModal"].forEach(id => $(id).addEventListener("click", event => {
       if (event.target === $(id)) closeFeatureModal(id);
@@ -2954,16 +3723,26 @@
       if (event.target.closest("a")) return;
       const day = event.target.closest(".calendar-day");
       if (!day) return;
-      selectedCalendarDate = day.dataset.date;
-      renderCalendar();
+      selectCalendarDate(day.dataset.date);
+    });
+    $("itineraryCalendar").addEventListener("dblclick", event => {
+      if (event.target.closest("a")) return;
+      const day = event.target.closest(".calendar-day");
+      if (!day) return;
+      selectCalendarDate(day.dataset.date);
+      const meetings = visibleItineraries().filter(item => item.date === selectedCalendarDate);
+      if (meetings.length === 1 && canManageRecord(meetings[0])) {
+        openItineraryEditor(meetings[0]);
+      } else if (meetings.length) {
+        $("selectedDayPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     });
     $("itineraryCalendar").addEventListener("keydown", event => {
       if (event.target.closest("a")) return;
       const day = event.target.closest(".calendar-day");
       if (!day || !["Enter", " "].includes(event.key)) return;
       event.preventDefault();
-      selectedCalendarDate = day.dataset.date;
-      renderCalendar();
+      selectCalendarDate(day.dataset.date);
     });
     $("calendarMonthView").addEventListener("click", () => {
       calendarView = "month";
@@ -2993,6 +3772,22 @@
     });
     $("salesMonthPicker").value = dateKey(new Date()).slice(0, 7);
     $("salesMonthPicker").addEventListener("change", renderMonthlySales);
+    $("dashboardTaskList").addEventListener("change", async event => {
+      const checkbox = event.target.closest("[data-complete-task]");
+      if (!checkbox) return;
+      const task = tasks.find(item => item.id === checkbox.dataset.completeTask);
+      if (!task) return;
+      checkbox.disabled = true;
+      try {
+        const updated = { ...task, completed: checkbox.checked, updatedAt: new Date().toISOString() };
+        delete updated.id;
+        await firebaseSdk.setDoc(firebaseSdk.doc(db, "tasks", task.id), updated);
+      } catch (error) {
+        console.error("Could not update task completion:", error);
+        setSyncStatus(`Could not update task: ${error.message}`, true);
+        renderDashboardTasks();
+      }
+    });
     $("monthlySalesCalendar").addEventListener("click", event => {
       const button = event.target.closest("[data-sales-month]");
       if (!button) return;
@@ -3001,7 +3796,6 @@
     });
     $("reportDate").value = dateKey(new Date());
     $("itineraryReportDate").value = dateKey(new Date());
-    $("leadReportDate").value = dateKey(new Date());
     $("salesAmount").addEventListener("input", updateSalesBalance);
     $("prepaymentAmount").addEventListener("input", updateSalesBalance);
     $("dealStatus").addEventListener("change", updateLostDealReasonVisibility);
@@ -3011,15 +3805,6 @@
       } catch (error) {
         console.error("Could not generate sales report PDF:", error);
         alert(error.message);
-      }
-    });
-    $("generateLeadReportButton").addEventListener("click", async () => {
-      $("leadReportPdfStatus").textContent = "Generating PDF…";
-      try {
-        await generateLeadReportPdf();
-      } catch (error) {
-        console.error("Could not generate lead report PDF:", error);
-        $("leadReportPdfStatus").textContent = `Could not generate lead report: ${error.message}`;
       }
     });
     $("generateItineraryReportButton").addEventListener("click", async () => {
@@ -3034,10 +3819,15 @@
     $("reportDate").addEventListener("change", renderReport);
     $("reportStatus").addEventListener("change", renderReport);
     $("salesPersonFilter").addEventListener("change", renderReport);
-    $("leadReportPeriod").addEventListener("change", renderLeadReport);
-    $("leadReportDate").addEventListener("change", renderLeadReport);
-    $("leadReportLocation").addEventListener("change", renderLeadReport);
-    $("leadReportSalesPerson").addEventListener("change", renderLeadReport);
+    window.addEventListener("hashchange", () => {
+      const target = window.location.hash;
+      if (target !== "#pipelinePanel" && target !== "#reportsPanel") return;
+      requestAnimationFrame(() => {
+        if (!activeUser || !activeProfile) return;
+        if (target === "#pipelinePanel") renderSales();
+        else renderReport();
+      });
+    });
     $("exportSalesReport").addEventListener("click", () => {
       if (!reportRecords.length) {
         alert("There are no sales records in this report to export.");
