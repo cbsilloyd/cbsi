@@ -5,6 +5,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Register User · CBSI</title>
+  <link rel="icon" type="image/png" href="img/k.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app-navigation.css">
+  <script src="app-navigation.js" defer></script>
   <style>
     :root {
       --navy: #202447;
@@ -16,7 +22,7 @@
     }
 
     * { box-sizing: border-box }
-    body { min-height: 100vh; margin: 0; padding: 22px; display: grid; place-items: center; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, Segoe UI, Arial, sans-serif }
+    body { min-height: 100vh; margin: 0; padding: 22px; display: grid; place-items: center; background: var(--bg); color: var(--ink); font: 15px/1.5 Montserrat, "Segoe UI", Arial, sans-serif }
     .card { width: min(620px, 100%); padding: 28px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 12px 32px #20244712 }
     .brand { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 20px }
     .brand img { width: 220px; max-width: 62%; height: auto; object-fit: contain }
@@ -122,6 +128,7 @@
             }
             $("adminDisplayName").textContent = data.displayName || data.username || "Admin";
             $("registerForm").hidden = false;
+            $("logoutButton").hidden = false;
           } catch (error) {
             console.error("Could not verify administrator access:", error);
             $("accessStatus").textContent = `Unable to verify administrator access: ${error.message}`;
@@ -135,6 +142,15 @@
         $("accessStatus").textContent = `Could not connect to CBSI: ${error.message}`;
       }
     }
+
+    $("logoutButton").addEventListener("click", async () => {
+      try {
+        await firebaseSdk.signOut(auth);
+      } catch (error) {
+        console.error("Could not sign out:", error);
+        $("accessStatus").textContent = `Could not sign out: ${error.message}`;
+      }
+    });
 
     $("registerForm").addEventListener("submit", async event => {
       event.preventDefault();
