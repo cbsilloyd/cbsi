@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Checklist · CBSI</title>
+  <link rel="icon" type="image/png" href="img/k.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app-navigation.css">
+  <script src="app-navigation.js" defer></script>
+  <style>
+    :root {
+      --navy: #202447;
+      --orange: #fd6402;
+      --ink: #202437;
+      --muted: #70778b;
+      --line: #e6e8ef;
+      --bg: #f5f6fa
+    }
+
+    * { box-sizing: border-box }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 Montserrat, "Segoe UI", Arial, sans-serif
+    }
+
+    header {
+      padding: 22px max(20px, calc((100% - 940px)/2));
+      background: var(--navy);
+      color: #fff
+    }
+
+    header img { width: 190px; max-width: 65%; height: auto }
+    header h1 { margin: 10px 0 2px; font-size: 26px }
+    header p { margin: 0; color: #d9dbea }
+
+    main {
+      max-width: 940px;
+      margin: 24px auto;
+      padding: 0 20px 48px
+    }
+
+    .account-toolbar,
+    .toolbar,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .account-toolbar { margin-bottom: 16px }
+    .identity { margin-right: auto }
+    .identity strong { display: block; color: var(--navy) }
+    .identity span { color: var(--muted); font-size: 12px }
+
+    .panel {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 8px 26px #2024470c
+    }
+
+    .toolbar { justify-content: space-between; margin-bottom: 16px }
+    h2 { margin: 0; color: var(--navy); font-size: 19px }
+    .toolbar select {
+      width: auto;
+      min-width: 145px;
+      padding: 8px 10px;
+      border: 1px solid #dce1ed;
+      border-radius: 8px;
+      background: #fbfcff;
+      color: var(--ink);
+      font: inherit
+    }
+
+    button, .button-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 13px;
+      border: 0;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer
+    }
+
+    button:disabled { cursor: default; opacity: .65 }
+    .primary { background: var(--orange); color: #fff }
+    .secondary, .button-link { background: var(--navy); color: #fff }
+    .light { background: #eef0f6; color: var(--navy) }
+    .danger { background: #fff0ed; color: #b93820 }
+
+    .task-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px
+    }
+    .task-column {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfcff
+    }
+    .task-column h3 { margin: 0 0 11px; color: var(--navy); font-size: 15px }
+    .task-list { display: grid; gap: 11px }
+    .task-card {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fff, #fbfcff)
+    }
+
+    .task-card.suspended { opacity: .72; background: #f8f8fa }
+    .task-column-done { border-color: #c7e7d0; background: #f2faf4 }
+    .task-column-done h3 { color: #26723e }
+    .task-card.completed { border-color: #b9dfc4; background: #f0faf2 }
+    .task-card.completed input[type="checkbox"] { accent-color: #26723e }
+    .task-content { display: flex; align-items: flex-start; gap: 9px }
+    .task-content input[type="checkbox"] {
+      flex: 0 0 16px;
+      width: 16px;
+      height: 16px;
+      margin: 3px 0 0;
+      accent-color: var(--orange);
+      cursor: pointer
+    }
+    .task-text { margin: 0; color: var(--navy); font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere }
+    .task-content input[type="checkbox"]:checked + .task-text {
+      color: #26723e;
+      text-decoration: line-through
+    }
+    .task-meta { margin: 8px 0 0; color: var(--muted); font-size: 12px }
+    .task-state {
+      display: inline-block;
+      margin-left: 7px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: #fff3df;
+      color: #946000;
+      font-size: 10px;
+      font-weight: 700;
+      vertical-align: 1px
+    }
+
+    .task-actions { margin-top: 11px; padding-top: 10px; border-top: 1px solid #edf0f6 }
+    .task-actions button { min-height: 32px; padding: 6px 10px; font-size: 12px }
+    .empty { padding: 30px 12px; color: var(--muted); text-align: center }
+    .status { margin: 0 0 14px; color: #a33a2a; font-size: 13px }
+    .status:empty { display: none }
+    .form-field { display: grid; gap: 7px; margin-bottom: 14px }
+    label { color: #4c5266; font-size: 12px; font-weight: 700 }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 11px 12px;
+      border: 1px solid #dce1ed;
+      border-radius: 10px;
+      background: #fbfcff;
+      color: var(--ink);
+      font: inherit;
+      resize: vertical
+    }
+
+    textarea:focus, select:focus {
+      border-color: #6675d7;
+      outline: 3px solid #6675d71c
+    }
+
+    .form-actions { display: flex; gap: 9px; flex-wrap: wrap }
+    .back-link { display: inline-block; margin-bottom: 14px; color: var(--navy); font-weight: 650 }
+    [hidden] { display: none !important }
+
+    @media(max-width:600px) {
+      main { margin-top: 16px; padding-right: 14px; padding-left: 14px }
+      .panel { padding: 16px }
+      .toolbar { align-items: flex-start }
+      .toolbar h2 { width: 100% }
+      .task-columns { grid-template-columns: 1fr }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="img/cbsilogow.png" alt="Clasen Business Solutions">
+    <h1>Task Checklist</h1>
+    <p>A clear, personal list of what needs to get done.</p>
+  </header>
+  <p class="empty" id="authLoading" role="status">Loading your checklist…</p>
+  <main id="appContent" hidden>
+    <div class="account-toolbar">
+      <div class="identity"><strong id="userIdentity"></strong><span id="roleLabel"></span></div>
+    </div>
+    <p class="status" id="pageStatus" role="status" aria-live="polite"></p>
+    <section class="panel">
+      <div class="toolbar">
+        <h2 id="listHeading">My tasks</h2>
+        <div class="actions">
+          <label for="taskFilter">Show</label>
+          <select id="taskFilter" aria-label="Filter tasks">
+            <option value="active">Active tasks</option>
+            <option value="suspended">Suspended tasks</option>
+            <option value="all">All tasks</option>
+          </select>
+          <button class="primary" id="addTaskButton" type="button">＋ Add task</button>
+        </div>
+      </div>
+      <p id="taskCount" class="task-meta"></p>
+      <div id="taskList" class="task-columns" aria-live="polite">
+        <section class="task-column">
+          <h3>To do</h3>
+          <div id="openTaskList" class="task-list"></div>
+        </section>
+        <section class="task-column task-column-done">
+          <h3>Done</h3>
+          <div id="doneTaskList" class="task-list"></div>
+        </section>
+      </div>
+    </section>
+    <section class="panel" style="margin-top:16px" id="taskEditor" hidden>
+      <h2 id="formHeading">Add a task</h2>
+      <form id="taskForm">
+        <div class="form-field">
+          <label for="taskText">Task *</label>
+          <textarea id="taskText" maxlength="5000" required placeholder="What do you need to get done?"></textarea>
+        </div>
+        <p class="status" id="formStatus" role="status" aria-live="polite"></p>
+        <div class="form-actions">
+          <button class="primary" id="saveTaskButton" type="submit">Save task</button>
+          <button class="light" id="cancelTaskButton" type="button">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script type="module">
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD1FVjJgPYW9xSuX1k2BEQ8fSQlf_7i7ec",
+      authDomain: "acs-leads-78116.firebaseapp.com",
+      projectId: "acs-leads-78116",
+      storageBucket: "acs-leads-78116.firebasestorage.app",
+      messagingSenderId: "834891276513",
+      appId: "1:834891276513:web:3af738b4af3fc0e4f0d7a0",
+      measurementId: "G-2MSL0WJZLD"
+    };
+    const $ = id => document.getElementById(id);
+    let firebaseSdk, auth, db, activeUser, activeProfile, tasks = [], editingTaskId = null;
+    let unsubscribeTasks = null;
+
+    function usernameEmail(username) {
+      return `${username.trim().toLowerCase()}@cbsi-sales.com`;
+    }
+
+    function escapeHtml(value = "") {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function taskDate(value) {
+      const date = value ? new Date(value) : null;
+      return date && !Number.isNaN(date.getTime())
+        ? date.toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+        : "Date unavailable";
+    }
+
+    function filteredTasks() {
+      const filter = $("taskFilter").value;
+      const visible = activeProfile.role === "admin"
+        ? tasks
+        : tasks.filter(task => task.ownerUid === activeUser.uid);
+      return visible
+        .filter(task => filter === "all"
+          || (filter === "suspended" ? task.suspended || task.recordStatus === "Suspended" : !task.suspended && task.recordStatus !== "Suspended"))
+        .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+    }
+
+    function renderTasks() {
+      const list = filteredTasks();
+      const openTasks = list.filter(task => !task.completed);
+      const doneTasks = list.filter(task => task.completed);
+      $("taskCount").textContent = `${openTasks.length} to do · ${doneTasks.length} done`;
+      const renderTaskCards = taskList => taskList.length ? taskList.map(task => {
+        const suspended = task.suspended || task.recordStatus === "Suspended";
+        return `<article class="task-card${suspended ? " suspended" : ""}${task.completed ? " completed" : ""}">
+          <div class="task-content">
+            <input type="checkbox" data-complete-task="${escapeHtml(task.id)}" aria-label="Mark task done: ${escapeHtml(task.text)}" ${task.completed ? "checked" : ""}>
+            <p class="task-text">${escapeHtml(task.text)}</p>
+          </div>
+          <p class="task-meta">Added ${escapeHtml(taskDate(task.createdAt))}
+            ${activeProfile.role === "admin" ? ` · ${escapeHtml(task.ownerName || "User")}` : ""}
+            ${suspended ? '<span class="task-state">Suspended</span>' : ""}
+          </p>
+          <div class="actions task-actions">
+            <button class="light" type="button" data-edit-task="${escapeHtml(task.id)}">Edit</button>
+            <button class="${suspended ? "secondary" : "danger"}" type="button" data-toggle-task="${escapeHtml(task.id)}" data-suspended="${suspended}">
+              ${suspended ? "Restore" : "Suspend"}
+            </button>
+          </div>
+        </article>`;
+      }).join("") : "";
+      $("openTaskList").innerHTML = renderTaskCards(openTasks) || `<div class="empty">No tasks to do.</div>`;
+      $("doneTaskList").innerHTML = renderTaskCards(doneTasks) || `<div class="empty">No completed tasks.</div>`;
+    }
+
+    function openEditor(task = null) {
+      editingTaskId = task ? task.id : null;
+      $("taskForm").reset();
+      $("taskText").value = task ? task.text || "" : "";
+      $("formHeading").textContent = task ? "Edit task" : "Add a task";
+      $("saveTaskButton").textContent = task ? "Save changes" : "Save task";
+      $("formStatus").textContent = "";
+      $("taskEditor").hidden = false;
+      $("taskEditor").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("taskText").focus();
+    }
+
+    async function loadFirebaseSdk() {
+      const [appSdk, authSdk, firestoreSdk] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js")
+      ]);
+      firebaseSdk = { ...appSdk, ...authSdk, ...firestoreSdk };
+    }
+
+    async function startTaskChecklist(user) {
+      activeUser = user;
+      db = firebaseSdk.getFirestore(firebaseSdk.getApp());
+      const profileSnapshot = await firebaseSdk.getDoc(firebaseSdk.doc(db, "users", user.uid));
+      const isBootstrapAdmin = user.email === usernameEmail("Admin");
+      activeProfile = profileSnapshot.exists()
+        ? profileSnapshot.data()
+        : { displayName: isBootstrapAdmin ? "Admin" : user.displayName || "User", role: isBootstrapAdmin ? "admin" : "sales" };
+      if (activeProfile.role === "user") activeProfile.role = "sales";
+      if (!profileSnapshot.exists() || (isBootstrapAdmin && activeProfile.role !== "admin")) {
+        activeProfile.role = isBootstrapAdmin ? "admin" : "sales";
+        activeProfile.displayName = activeProfile.displayName || activeProfile.username || user.displayName || "User";
+        await firebaseSdk.setDoc(firebaseSdk.doc(db, "users", user.uid), {
+          ...activeProfile,
+          email: user.email,
+          createdAt: new Date().toISOString()
+        }, { merge: true });
+      }
+      $("registerUserButton").hidden = activeProfile.role !== "admin";
+      if (activeProfile.role === "hr") {
+        window.location.replace("school-tracker.html");
+        return;
+      }
+
+      const displayName = activeProfile.displayName || activeProfile.username || user.displayName || "User";
+      $("userIdentity").textContent = `${displayName} · ${activeProfile.role === "admin" ? "Admin" : "Sales & Marketing"}`;
+      $("roleLabel").textContent = activeProfile.role === "admin" ? "Viewing tasks across all users" : "Only you can see your tasks";
+      $("listHeading").textContent = activeProfile.role === "admin" ? "Team task checklist" : "My tasks";
+      $("authLoading").hidden = true;
+      $("appContent").hidden = false;
+      $("logoutButton").hidden = false;
+
+      const collection = firebaseSdk.collection(db, "tasks");
+      const query = activeProfile.role === "admin"
+        ? collection
+        : firebaseSdk.query(collection, firebaseSdk.where("ownerUid", "==", user.uid));
+      unsubscribeTasks = firebaseSdk.onSnapshot(query, snapshot => {
+        tasks = snapshot.docs.map(record => ({ ...record.data(), id: record.id }));
+        renderTasks();
+        $("pageStatus").textContent = "";
+      }, error => {
+        console.error("Could not receive task updates:", error);
+        $("pageStatus").textContent = "Tasks are unavailable. Check your connection and permissions.";
+      });
+    }
+
+    $("addTaskButton").addEventListener("click", () => openEditor());
+    $("cancelTaskButton").addEventListener("click", () => {
+      $("taskEditor").hidden = true;
+      editingTaskId = null;
+    });
+    $("taskFilter").addEventListener("change", renderTasks);
+    $("taskList").addEventListener("change", async event => {
+      const checkbox = event.target.closest("[data-complete-task]");
+      if (!checkbox) return;
+      const task = tasks.find(item => item.id === checkbox.dataset.completeTask);
+      if (!task) return;
+      checkbox.disabled = true;
+      try {
+        const updated = {
+          ...task,
+          completed: checkbox.checked,
+          updatedAt: new Date().toISOString()
+        };
+        delete updated.id;
+        await firebaseSdk.setDoc(firebaseSdk.doc(db, "tasks", task.id), updated);
+      } catch (error) {
+        console.error("Could not update task completion:", error);
+        $("pageStatus").textContent = `Could not update task: ${error.message}`;
+        renderTasks();
+      }
+    });
+    $("taskList").addEventListener("click", async event => {
+      const editButton = event.target.closest("[data-edit-task]");
+      if (editButton) {
+        const task = tasks.find(item => item.id === editButton.dataset.editTask);
+        if (task) openEditor(task);
+        return;
+      }
+      const toggleButton = event.target.closest("[data-toggle-task]");
+      if (!toggleButton) return;
+      const task = tasks.find(item => item.id === toggleButton.dataset.toggleTask);
+      if (!task) return;
+      const suspended = toggleButton.dataset.suspended === "true";
+      if (!suspended && !confirm(`Suspend this task? It will be retained and can be restored later.`)) return;
+      try {
+        const updated = {
+          ...task,
+          suspended: !suspended,
+          recordStatus: suspended ? "Active" : "Suspended",
+          updatedAt: new Date().toISOString()
+        };
+        delete updated.id;
+        await firebaseSdk.setDoc(firebaseSdk.doc(db, "tasks", task.id), updated);
+      } catch (error) {
+        console.error("Could not update task status:", error);
+        $("pageStatus").textContent = `Could not update task: ${error.message}`;
+      }
+    });
+    $("taskForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const text = $("taskText").value.trim();
+      if (!text) {
+        $("formStatus").textContent = "Enter a task before saving.";
+        $("taskText").focus();
+        return;
+      }
+      const existing = editingTaskId ? tasks.find(task => task.id === editingTaskId) : null;
+      if (editingTaskId && !existing) {
+        $("formStatus").textContent = "This task is no longer available to edit.";
+        return;
+      }
+      const now = new Date().toISOString();
+      const task = existing ? {
+        ...existing,
+        text,
+        updatedAt: now
+      } : {
+        text,
+        ownerUid: activeUser.uid,
+        ownerName: activeProfile.displayName || activeProfile.username || activeUser.displayName || "User",
+        createdAt: now,
+        suspended: false,
+        recordStatus: "Active",
+        completed: false
+      };
+      delete task.id;
+      $("saveTaskButton").disabled = true;
+      $("formStatus").textContent = "Saving…";
+      try {
+        const id = existing ? existing.id : (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+        await firebaseSdk.setDoc(firebaseSdk.doc(db, "tasks", id), task);
+        $("taskEditor").hidden = true;
+        $("taskForm").reset();
+        editingTaskId = null;
+        $("pageStatus").textContent = "";
+      } catch (error) {
+        console.error("Could not save task:", error);
+        $("formStatus").textContent = `Could not save task: ${error.message}`;
+      } finally {
+        $("saveTaskButton").disabled = false;
+      }
+    });
+    $("logoutButton").addEventListener("click", async () => {
+      try {
+        if (unsubscribeTasks) unsubscribeTasks();
+        await firebaseSdk.signOut(auth);
+      } catch (error) {
+        console.error("Could not sign out:", error);
+        $("pageStatus").textContent = `Could not sign out: ${error.message}`;
+      }
+    });
+
+    try {
+      await loadFirebaseSdk();
+      const app = firebaseSdk.getApps().length ? firebaseSdk.getApp() : firebaseSdk.initializeApp(FIREBASE_CONFIG);
+      auth = firebaseSdk.getAuth(app);
+      firebaseSdk.onAuthStateChanged(auth, user => {
+        if (!user) {
+          window.location.replace("login.html");
+          return;
+        }
+        startTaskChecklist(user).catch(error => {
+          console.error("Could not start task checklist:", error);
+          $("authLoading").textContent = "Unable to load tasks. Check your connection and permissions.";
+        });
+      });
+    } catch (error) {
+      console.error("Could not initialize task checklist:", error);
+      $("authLoading").textContent = "Unable to connect to the task checklist. Please try again later.";
+    }
+  </script>
+</body>
+</html>
