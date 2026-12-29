@@ -5,6 +5,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Proposal Report · CBSI</title>
+  <link rel="icon" type="image/png" href="img/k.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="app-navigation.css">
+  <script src="app-navigation.js" defer></script>
   <style>
     :root {
       --navy: #202447;
@@ -15,75 +22,486 @@
       --bg: #f5f6fa
     }
 
-    * { box-sizing: border-box }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, Segoe UI, Arial, sans-serif }
-    header { background: var(--navy); color: #fff; padding: 22px max(20px, calc((100% - 1180px)/2)) }
-    header img { width: 215px; max-width: 70%; height: auto; object-fit: contain }
-    header h1 { margin: 10px 0 2px; font-size: 26px }
-    header p { margin: 0; color: #d9dbea }
-    main { max-width: 1180px; margin: 24px auto; padding: 0 20px 50px }
-    .account-toolbar, .toolbar, .filters, .actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap }
-    .account-toolbar { justify-content: flex-end; margin-bottom: 16px }
-    .account-identity { margin-right: auto }
-    .account-identity strong { display: block; color: var(--navy) }
-    .account-identity p { margin: 0; color: var(--muted); font-size: 12px }
-    .toolbar { justify-content: space-between; margin-bottom: 14px }
-    .toolbar h2 { margin: 0; color: var(--navy); font-size: 18px }
-    .panel { margin-bottom: 18px; padding: 20px; border: 1px solid var(--line); border-radius: 13px; background: #fff; box-shadow: 0 3px 14px #20244708 }
-    input, select { width: 100%; padding: 9px 11px; border: 1px solid #dce1ed; border-radius: 8px; background: #fbfcff; color: var(--ink); font: inherit }
-    label { color: #4c5266; font-size: 12px; font-weight: 700 }
-    button, .button-link { border: 0; border-radius: 8px; padding: 9px 13px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none }
-    button:disabled { cursor: default; opacity: .7 }
-    .primary { background: var(--orange); color: #fff }
-    .secondary { background: var(--navy); color: #fff }
-    .light { background: #eef0f6; color: var(--navy) }
-    .danger { background: #fff0ed; color: #b93820 }
-    .filters { align-items: end }
-    .filters input[type="number"] { width: 130px }
-    .filters input[type="search"] { width: min(290px, 100%) }
-    .field { display: flex; flex-direction: column; gap: 6px }
-    .kanban-view { overflow-x: auto; padding-bottom: 5px }
-    .kanban-board { display: grid; grid-auto-columns: minmax(245px, 1fr); grid-auto-flow: column; align-items: start; gap: 13px; min-height: 220px }
-    .kanban-column { display: flex; max-height: 70vh; min-height: 220px; flex-direction: column; padding: 12px; border: 1px solid #e2e7f2; border-radius: 14px; background: linear-gradient(160deg, #f8f9fd, #f1f3fa) }
-    .kanban-column-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding: 2px 2px 10px; border-bottom: 1px solid #e0e5f0; color: var(--navy); font-size: 13px; font-weight: 750 }
-    .kanban-count { display: inline-grid; min-width: 25px; height: 25px; place-items: center; padding: 0 7px; border: 1px solid #dfe4f1; border-radius: 20px; background: #fff; color: #646d87; font-size: 11px }
-    .kanban-column-body { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 140px; overflow-y: auto }
-    .proposal-card { padding: 13px; border: 1px solid #e0e5f0; border-radius: 12px; background: #fff; box-shadow: 0 3px 10px #2024470c; overflow-wrap: anywhere }
-    .proposal-card-reference { margin: 0 0 7px; color: var(--navy); font-size: 15px; font-weight: 800; letter-spacing: .02em }
-    .proposal-card-company { margin: 0; color: var(--ink); font-size: 13px; font-weight: 700 }
-    .proposal-card-meta { display: grid; gap: 5px; margin-top: 10px; color: #62697d; font-size: 11px }
-    .proposal-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; padding-top: 10px; border-top: 1px solid #edf0f6 }
-    .proposal-card-actions button { padding: 6px 9px; font-size: 11px }
-    .won-color { display: flex; align-items: center; gap: 7px; font-weight: 700 }
-    .won-color input[type="color"] { width: 34px; height: 27px; padding: 2px; cursor: pointer }
-    .pill { display: inline-flex; width: fit-content; align-items: center; border-radius: 30px; padding: 4px 9px; background: #eef0f6; color: #4e5570; font-size: 11px; font-weight: 700 }
-    .pill.won { background: #e7f6ed; color: #187343 }
-    .pill.lost, .pill.suspended { background: #fff0ed; color: #b93820 }
-    .pill.negotiation { background: #fff3df; color: #946000 }
-    .empty, .footer-note { color: var(--muted); font-size: 12px }
-    .empty { padding: 24px; text-align: center }
-    .sync-status, .form-status { color: #a33a2a; font-size: 13px }
-    .modal-backdrop { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 16px; background: #0f142da8 }
-    .modal-backdrop.open { display: flex }
-    .modal { width: min(680px, 100%); max-height: 92vh; overflow: auto; border-radius: 16px; background: #fff }
-    .modal-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 16px 22px; background: var(--navy); color: #fff }
-    .modal-head h2 { margin: 0; font-size: 18px }
-    #proposalForm { padding: 22px }
-    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px }
-    .field.full { grid-column: 1/-1 }
-    [hidden] { display: none !important }
-    @media(max-width:700px) {
-      .form-grid { grid-template-columns: 1fr }
-      .field.full { grid-column: auto }
-      .panel { padding: 14px }
-      .filters, .filters .field, .filters input[type="search"] { width: 100% }
+    * {
+      box-sizing: border-box
     }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 Montserrat, "Segoe UI", Arial, sans-serif
+    }
+
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 22px max(20px, calc((100% - 1180px)/2))
+    }
+
+    header img {
+      width: 215px;
+      max-width: 70%;
+      height: auto;
+      object-fit: contain
+    }
+
+    header h1 {
+      margin: 10px 0 2px;
+      font-size: 26px
+    }
+
+    header p {
+      margin: 0;
+      color: #d9dbea
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 20px 50px
+    }
+
+    .account-toolbar,
+    .toolbar,
+    .filters,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap
+    }
+
+    .account-toolbar {
+      justify-content: flex-end;
+      margin-bottom: 16px
+    }
+
+    .account-identity {
+      margin-right: auto
+    }
+
+    .account-identity strong {
+      display: block;
+      color: var(--navy)
+    }
+
+    .account-identity p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .toolbar {
+      justify-content: space-between;
+      margin-bottom: 14px
+    }
+
+    .toolbar h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 18px
+    }
+
+    .panel {
+      margin-bottom: 18px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+      box-shadow: 0 3px 14px #20244708
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #dce1ed;
+      border-radius: 8px;
+      background: #fbfcff;
+      color: var(--ink);
+      font: inherit
+    }
+
+    label {
+      color: #4c5266;
+      font-size: 12px;
+      font-weight: 700
+    }
+
+    button,
+    .button-link {
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none
+    }
+
+    button:disabled {
+      cursor: default;
+      opacity: .7
+    }
+
+    .primary {
+      background: var(--orange);
+      color: #fff
+    }
+
+    .secondary {
+      background: var(--navy);
+      color: #fff
+    }
+
+    .light {
+      background: #eef0f6;
+      color: var(--navy)
+    }
+
+    .danger {
+      background: #fff0ed;
+      color: #b93820
+    }
+
+    .filters {
+      align-items: end
+    }
+
+    .filters input[type="number"] {
+      width: 130px
+    }
+
+    .filters input[type="search"] {
+      width: min(290px, 100%)
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .company-autocomplete {
+      position: relative
+    }
+
+    .company-suggestions {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      left: 0;
+      z-index: 20;
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid #dce1ed;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 8px 20px #2024471a
+    }
+
+    .company-suggestion,
+    .company-suggestion-empty {
+      display: block;
+      width: 100%;
+      padding: 9px 11px;
+      border: 0;
+      border-radius: 0;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      text-align: left
+    }
+
+    .company-suggestion+.company-suggestion,
+    .company-suggestion-empty {
+      border-top: 1px solid #edf0f6
+    }
+
+    .company-suggestion:hover,
+    .company-suggestion:focus {
+      background: #f1f3fa;
+      outline: 0
+    }
+
+    .company-suggestion-empty {
+      color: var(--muted)
+    }
+
+    .kanban-view {
+      overflow-x: auto;
+      padding-bottom: 5px
+    }
+
+    .kanban-board {
+      display: grid;
+      grid-auto-columns: minmax(245px, 1fr);
+      grid-auto-flow: column;
+      align-items: start;
+      gap: 13px;
+      min-height: 220px
+    }
+
+    .kanban-column {
+      display: flex;
+      max-height: 70vh;
+      min-height: 220px;
+      flex-direction: column;
+      padding: 12px;
+      border: 1px solid #e2e7f2;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #f8f9fd, #f1f3fa)
+    }
+
+    .kanban-column-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 2px 2px 10px;
+      border-bottom: 1px solid #e0e5f0;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 750
+    }
+
+    .kanban-count {
+      display: inline-grid;
+      min-width: 25px;
+      height: 25px;
+      place-items: center;
+      padding: 0 7px;
+      border: 1px solid #dfe4f1;
+      border-radius: 20px;
+      background: #fff;
+      color: #646d87;
+      font-size: 11px
+    }
+
+    .kanban-column-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 140px;
+      overflow-y: auto
+    }
+
+    .proposal-card {
+      padding: 13px;
+      border: 1px solid #e0e5f0;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 3px 10px #2024470c;
+      overflow-wrap: anywhere
+    }
+
+    .proposal-card-reference {
+      margin: 0 0 7px;
+      color: var(--navy);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: .02em
+    }
+
+    .proposal-card-company {
+      margin: 0;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700
+    }
+
+    .proposal-card-meta {
+      display: grid;
+      gap: 5px;
+      margin-top: 10px;
+      color: #62697d;
+      font-size: 11px
+    }
+
+    .proposal-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid #edf0f6
+    }
+
+    .proposal-card-actions button {
+      padding: 6px 9px;
+      font-size: 11px
+    }
+
+    .won-color {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700
+    }
+
+    .won-color input[type="color"] {
+      width: 34px;
+      height: 27px;
+      padding: 2px;
+      cursor: pointer
+    }
+
+    .pill {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      border-radius: 30px;
+      padding: 4px 9px;
+      background: #eef0f6;
+      color: #4e5570;
+      font-size: 11px;
+      font-weight: 700
+    }
+
+    .pill.won {
+      background: #e7f6ed;
+      color: #187343
+    }
+
+    .pill.lost,
+    .pill.suspended {
+      background: #fff0ed;
+      color: #b93820
+    }
+
+    .pill.negotiation {
+      background: #fff3df;
+      color: #946000
+    }
+
+    .empty,
+    .footer-note {
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .empty {
+      padding: 24px;
+      text-align: center
+    }
+
+    .sync-status,
+    .form-status {
+      color: #a33a2a;
+      font-size: 13px
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: #0f142da8
+    }
+
+    .modal-backdrop.open {
+      display: flex
+    }
+
+    .modal {
+      width: min(680px, 100%);
+      max-height: 92vh;
+      overflow: auto;
+      border-radius: 16px;
+      background: #fff
+    }
+
+    .modal-head {
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      background: var(--navy);
+      color: #fff
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px
+    }
+
+    #proposalForm {
+      padding: 22px
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px
+    }
+
+    .field.full {
+      grid-column: 1/-1
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    @media(max-width:700px) {
+      .form-grid {
+        grid-template-columns: 1fr
+      }
+
+      .field.full {
+        grid-column: auto
+      }
+
+      .panel {
+        padding: 14px
+      }
+
+      .filters,
+      .filters .field,
+      .filters input[type="search"] {
+        width: 100%
+      }
+    }
+
     @media print {
-      @page { size: landscape }
-      header, .account-toolbar, .filters, .actions, .proposal-card-actions, .footer-note { display: none !important }
-      main { max-width: none; margin: 0; padding: 0 }
-      .panel { border: 0; box-shadow: none; padding: 0 }
-      .kanban-board { grid-auto-columns: minmax(200px, 1fr) }
+      @page {
+        size: landscape
+      }
+
+      header,
+      .account-toolbar,
+      .filters,
+      .actions,
+      .proposal-card-actions,
+      .footer-note {
+        display: none !important
+      }
+
+      main {
+        max-width: none;
+        margin: 0;
+        padding: 0
+      }
+
+      .panel {
+        border: 0;
+        box-shadow: none;
+        padding: 0
+      }
+
+      .kanban-board {
+        grid-auto-columns: minmax(200px, 1fr)
+      }
     }
   </style>
 </head>
@@ -102,8 +520,6 @@
         <p id="welcomeGreeting">Good day</p>
       </div>
       <p id="syncStatus" class="sync-status" role="status" aria-live="polite" hidden></p>
-      <a class="button-link light" href="index.html">Back to Sales Dashboard</a>
-      <button class="light" type="button" id="logoutButton">Sign out</button>
     </div>
     <section class="panel">
       <div class="toolbar">
@@ -124,7 +540,8 @@
           <button class="primary" type="button" id="addProposalButton">＋ Add Proposal</button>
         </div>
       </div>
-      <p class="footer-note">Select any year from 1 to 9999. Reference numbers restart separately for every list and year. Choose a company from the pipeline—no company-name typing needed.</p>
+      <p class="footer-note">Select any year from 1 to 9999. Reference numbers restart separately for every list and
+        year. Type a company name when adding a proposal and choose a registered company.</p>
       <div class="kanban-view">
         <div class="kanban-board" id="proposalBoard"></div>
       </div>
@@ -141,8 +558,13 @@
       <form id="proposalForm">
         <div class="form-grid">
           <div class="field full">
-            <label for="proposalCompany">Company from sales pipeline *</label>
-            <select id="proposalCompany" required></select>
+            <label for="proposalCompany">Company *</label>
+            <div class="company-autocomplete">
+              <input id="proposalCompany" autocomplete="off" aria-autocomplete="list"
+                aria-controls="proposalCompanySuggestions" aria-expanded="false"
+                placeholder="Type to search registered companies" required>
+              <div id="proposalCompanySuggestions" class="company-suggestions" role="listbox" hidden></div>
+            </div>
           </div>
           <div class="field">
             <label for="proposalCategory">Proposal list *</label>
@@ -256,22 +678,27 @@
         .sort((a, b) => String(a.company).localeCompare(String(b.company), "en", { sensitivity: "base" }))
         .map(record => [String(record.company).trim().toLocaleLowerCase(), record]));
     }
-    function renderCompanyOptions(selectedId = "", includeStoredCompany = null) {
-      const select = $("proposalCompany");
-      const options = ['<option value="">Select a company from the pipeline</option>'];
-      const companies = [...getActivePipelineCompanies().values()];
-      companies.forEach(record => {
-        options.push(`<option value="${escapeHtml(record.id)}">${escapeHtml(record.company)}</option>`);
-      });
-      const selectedExists = companies.some(record => record.id === selectedId);
-      if (selectedId && !selectedExists && includeStoredCompany) {
-        options.push(`<option value="${escapeHtml(selectedId)}">${escapeHtml(includeStoredCompany)} (not active in pipeline)</option>`);
-      }
-      if (!companies.length && !includeStoredCompany) {
-        options.push('<option value="" disabled>No active companies in the pipeline</option>');
-      }
-      select.innerHTML = options.join("");
-      select.value = selectedId || "";
+    function renderCompanyOptions(selectedCompany = "") {
+      const companyInput = $("proposalCompany");
+      companyInput.value = selectedCompany;
+      if (document.activeElement === companyInput) renderCompanySuggestions();
+    }
+    function renderCompanySuggestions() {
+      const companyInput = $("proposalCompany");
+      const suggestions = $("proposalCompanySuggestions");
+      const query = companyInput.value.trim().toLocaleLowerCase();
+      const matches = [...getActivePipelineCompanies().values()]
+        .filter(record => String(record.company).toLocaleLowerCase().includes(query));
+      suggestions.innerHTML = matches.length
+        ? matches.map(record => `<button class="company-suggestion" type="button" role="option"
+            data-company-suggestion="${escapeHtml(String(record.company).trim())}">${escapeHtml(String(record.company).trim())}</button>`).join("")
+        : `<div class="company-suggestion-empty">${query ? "No registered companies match." : "No registered companies yet."}</div>`;
+      suggestions.hidden = false;
+      companyInput.setAttribute("aria-expanded", "true");
+    }
+    function hideCompanySuggestions() {
+      $("proposalCompanySuggestions").hidden = true;
+      $("proposalCompany").setAttribute("aria-expanded", "false");
     }
     function renderCategoryOptions(selected = "") {
       $("proposalCategory").innerHTML = `<option value="">Select a list</option>${PROPOSAL_CATEGORIES
@@ -308,10 +735,10 @@
           </div>
           <div class="kanban-column-body">
             ${cards.length ? cards.map(record => {
-              const isWon = record.status === "Closed Deal";
-              const color = /^#[0-9a-f]{6}$/i.test(record.proposalColor || "") ? record.proposalColor : "#dcfce7";
-              const isSuspended = record.recordStatus === "Suspended" || record.suspended;
-              return `<article class="proposal-card" ${isWon ? `style="background-color:${color}"` : ""}>
+          const isWon = record.status === "Closed Deal";
+          const color = /^#[0-9a-f]{6}$/i.test(record.proposalColor || "") ? record.proposalColor : "#dcfce7";
+          const isSuspended = record.recordStatus === "Suspended" || record.suspended;
+          return `<article class="proposal-card" ${isWon ? `style="background-color:${color}"` : ""}>
                 <h3 class="proposal-card-reference">${escapeHtml(record.reference)}</h3>
                 <p class="proposal-card-company">${escapeHtml(record.company)}</p>
                 <div class="proposal-card-meta">
@@ -322,14 +749,14 @@
                 <div class="proposal-card-actions">
                   <button class="light" type="button" data-proposal-action="edit" data-proposal-id="${escapeHtml(record.id)}">Edit</button>
                   ${isSuspended
-                    ? `<button class="primary" type="button" data-proposal-action="reactivate" data-proposal-id="${escapeHtml(record.id)}">Reactivate</button>`
-                    : `<button class="danger" type="button" data-proposal-action="suspend" data-proposal-id="${escapeHtml(record.id)}">Suspend</button>`}
+              ? `<button class="primary" type="button" data-proposal-action="reactivate" data-proposal-id="${escapeHtml(record.id)}">Reactivate</button>`
+              : `<button class="danger" type="button" data-proposal-action="suspend" data-proposal-id="${escapeHtml(record.id)}">Suspend</button>`}
                   ${isWon ? `<label class="won-color">Won color
                     <input type="color" value="${color}" data-proposal-color="${escapeHtml(record.id)}" aria-label="Won color for ${escapeHtml(record.company)}">
                   </label>` : ""}
                 </div>
               </article>`;
-            }).join("") : `<div class="empty">No proposals</div>`}
+        }).join("") : `<div class="empty">No proposals</div>`}
           </div>
         </section>`;
       }).join("");
@@ -365,7 +792,7 @@
     }
     function beginEditProposal(record) {
       editingProposalId = record.id;
-      renderCompanyOptions(record.companyId || "", record.company || "");
+      renderCompanyOptions(record.company || "");
       renderCategoryOptions(record.category);
       $("proposalYear").value = String(record.year);
       $("proposalYear").disabled = true;
@@ -470,6 +897,7 @@
           createdAt: new Date().toISOString()
         }, { merge: true });
       }
+      $("registerUserButton").hidden = activeProfile.role !== "admin";
       if (activeProfile.role === "hr") {
         window.location.replace("school-tracker.html");
         return;
@@ -478,6 +906,7 @@
       $("welcomeGreeting").textContent = `Good day, ${$("userIdentity").textContent}`;
       $("authLoading").hidden = true;
       $("appContent").hidden = false;
+      $("logoutButton").hidden = false;
       $("reportYear").value = String(new Date().getFullYear());
       renderCategoryOptions();
       resetForm();
@@ -530,27 +959,39 @@
     });
     $("proposalDealStatus").addEventListener("change", updateWonColorVisibility);
     $("proposalCompany").addEventListener("change", () => {
-      const company = salesRecords.find(record => record.id === $("proposalCompany").value);
+      const company = getActivePipelineCompanies().get($("proposalCompany").value.trim().toLocaleLowerCase());
       if (company && ["Under Negotiation", "Closed Deal", "Lost Deal"].includes(company.status)) {
         $("proposalDealStatus").value = company.status;
         updateWonColorVisibility();
       }
     });
+    $("proposalCompany").addEventListener("input", renderCompanySuggestions);
+    $("proposalCompany").addEventListener("focus", renderCompanySuggestions);
+    $("proposalCompanySuggestions").addEventListener("click", event => {
+      const option = event.target.closest("[data-company-suggestion]");
+      if (!option) return;
+      $("proposalCompany").value = option.dataset.companySuggestion;
+      hideCompanySuggestions();
+      $("proposalCompany").dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".company-autocomplete")) hideCompanySuggestions();
+    });
     $("proposalForm").addEventListener("submit", async event => {
       event.preventDefault();
-      const companyId = $("proposalCompany").value;
-      const pipelineRecord = salesRecords.find(record => record.id === companyId);
       const editing = editingProposalId && proposalRecords.find(record => record.id === editingProposalId);
-      const company = pipelineRecord && !pipelineRecord.suspended && pipelineRecord.recordStatus !== "Suspended"
-        ? pipelineRecord.company
-        : editing && editing.companyId === companyId ? editing.company : "";
+      const companyName = $("proposalCompany").value.trim();
+      const pipelineRecord = getActivePipelineCompanies().get(companyName.toLocaleLowerCase());
+      const company = pipelineRecord
+        ? String(pipelineRecord.company).trim()
+        : editing && editing.company === companyName ? editing.company : "";
       if (!company) {
-        setFormStatus("Choose an active company from the sales pipeline.");
+        setFormStatus("Enter or choose a registered company from the sales pipeline.");
         return;
       }
       const record = {
         id: editing ? editing.id : recordId(),
-        companyId,
+        companyId: pipelineRecord ? pipelineRecord.id : editing.companyId,
         company,
         category: editing ? editing.category : $("proposalCategory").value,
         year: editing ? editing.year : $("proposalYear").value,
